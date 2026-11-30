@@ -21,7 +21,11 @@
 
 ### 1.2. Добавьте Helm-репозиторий {#add-repository}
 
-Для установки каждого продукта <Brand /> используется Helm-чарт из [репозитория программного комплекса <Brand />](https://github.com/2gis/on-premise-helm-charts/). Добавьте этот репозиторий на хосте, с которого будут устанавливаться продукты. В примере выше это хост `example.com`.
+Для установки каждого продукта <Brand /> используется Helm-чарт из [репозитория программного комплекса <Brand />](https://github.com/2gis/on-premise-helm-charts/). 
+
+#### В контуре с доступом к интернету {#online-installation}
+
+Добавьте репозиторий программного комплекса <Brand /> на хосте, с которого будут устанавливаться продукты. В примере выше это хост `example.com`.
 
 1. Установите в кластер менеджер пакетов Helm. Для этого используйте [официальные инструкции по установке](https://helm.sh/docs/intro/install/).
 
@@ -32,7 +36,7 @@
    helm repo update
    ```
 
-3. Проверьте, что Helm и репозиторий установлены верно, с помощью команды:
+3. Проверьте, что Helm и репозиторий установлены верно:
 
    ```bash
    helm search repo 2gis-on-premise
@@ -40,11 +44,199 @@
 
    Если вывод команды содержит непустой список чартов, то всё настроено корректно.
 
-:::note[Установка без доступа к интернету]
+#### В контуре без доступа к интернету {#offline-installation}
 
-Если вы устанавливаете сервисы в закрытом контуре без доступа к интернету, убедитесь, что у вас есть доступ к Helm-чартам <Brand /> — например, можно предварительно загрузить их.
+Если вы устанавливаете сервисы в закрытом контуре без доступа к интернету, предварительно скачайте Helm-чарты <Brand /> на хосте с доступом в интернет и перенесите их на хост, с которого будут устанавливаться продукты.
 
-:::
+Скачанные чарты можно использовать одним из способов:
+
+* устанавливать сервисы напрямую из tgz-архивов чартов;
+* загрузить чарты в ваш реестр Docker и устанавливать сервисы из него.
+
+Примеры команд ниже приведены для оболочки `bash`.
+
+1. Подготовьте данные:
+
+   | Данные | Пример значения | Где получить |
+   | ------ | --------------- | ------------ |
+   | Версии компонентов поставки | `core: <core-version>`<br />`api-platform: <api-platform-version>` | Блок `components` в файле `dgctl-config.yaml`: см. [Конфигурационный файл 2GIS CLI](./overview/2gis-cli/config). |
+   | Список Helm-чартов поставки | `license`, `keys`, `catalog-api` и т. д. | Определяется набором приобретённых сервисов. |
+   | Адрес вашего реестра Docker (только для установки из реестра) | `docker.registry.example.com` | См. [Подготовка сетевой инфраструктуры](#prepare-network-infrastructure). |
+   | Имя пользователя и пароль для доступа к реестру Docker (только для установки из реестра) | `registry` / `DOCKERregistryP@ssW0rd` | См. [настройку хоста реестра Docker](#configure-host-registry). |
+
+2. Убедитесь, что на хосте с доступом в интернет и на хосте, с которого будут устанавливаться продукты, установлен Helm версии 3.8 или выше. Поддержка OCI-реестров, из которых скачиваются чарты, появилась в этой версии.
+
+3. На хосте с доступом в интернет скачайте Helm-чарты:
+
+   1. Задайте версии компонентов и списки чартов. Каждый список соответствует одному компоненту поставки, поэтому версия компонента применяется ко всем его чартам:
+
+      ```bash
+      # Версия компонента core. Должна совпадать со значением core.version в блоке components файла dgctl-config.yaml
+      export CORE_VERSION="<core-version>"
+      # Версия компонента api-platform. Должна совпадать со значением api-platform.version в блоке components
+      export PLATFORM_VERSION="<api-platform-version>"
+      # Версия компонента pro (2ГИС Про). Должна совпадать со значением pro.version в блоке components
+      export PRO_VERSION="<pro-version>"
+      # Версия компонента citylens (2ГИС Ситискан). Должна совпадать со значением citylens.version в блоке components
+      export CITYLENS_VERSION="<citylens-version>"
+
+      # Чарты компонента core: сервисы лицензий и API-ключей
+      export CORE_CHARTS="license keys"
+      # Чарты компонента api-platform: перечислите только те, что входят в вашу поставку
+      export PLATFORM_CHARTS="catalog-api mapgl-js-api navi-back search-api tiles-api ..."
+      # Чарты компонента pro
+      export PRO_CHARTS="pro-api pro-ui"
+      # Чарты компонента citylens
+      export CITYLENS_CHARTS="citylens citylens-routes-ui"
+      ```
+
+      Если компонент не входит в вашу поставку, оставьте для него пустой список чартов.
+
+   2. Скачайте чарты из публичного реестра `ghcr.io`. Чарты <Brand /> доступны для чтения без авторизации, поэтому входить в реестр не требуется. Параметр `--version` фиксирует версию чарта: если его не указать, будет скачана последняя доступная версия.
+
+      ```bash
+      for chart in $CORE_CHARTS; do
+        helm pull "oci://ghcr.io/2gis/charts/$chart" \
+          --version "$CORE_VERSION"
+      done
+
+      for chart in $PLATFORM_CHARTS; do
+        helm pull "oci://ghcr.io/2gis/charts/$chart" \
+          --version "$PLATFORM_VERSION"
+      done
+
+      for chart in $PRO_CHARTS; do
+        helm pull "oci://ghcr.io/2gis/charts/$chart" \
+          --version "$PRO_VERSION"
+      done
+
+      for chart in $CITYLENS_CHARTS; do
+        helm pull "oci://ghcr.io/2gis/charts/$chart" \
+          --version "$CITYLENS_VERSION"
+      done
+      ```
+
+      В текущей директории появятся архивы `<chart>-<version>.tgz`.
+
+   3. Проверьте, что количество архивов совпадает с количеством чартов в списках:
+
+      ```bash
+      ls *.tgz | wc -l
+      ```
+
+   :::warning
+
+   Версии чартов должны совпадать с версиями компонентов в файле `dgctl-config.yaml`. При установке сервисов не изменяйте параметр `image.tag` в файлах `values.yaml`.
+
+   :::
+
+4. Перенесите полученные tgz-архивы на хост без доступа к интернету, с которого будут устанавливаться продукты.
+
+5. Подготовьте чарты к установке сервисов одним из способов:
+
+   <Tabs queryString="offline-installation">
+   <TabItem value="tgz" label="Из tgz-архивов" default>
+
+   При установке сервисов по инструкциям <Brand /> в командах `helm upgrade --install` вместо имени чарта из репозитория (например, `2gis-on-premise/keys`) укажите путь до tgz-архива. Параметр `--version` в этом случае не требуется: версия чарта определяется архивом.
+
+   **Пример** для сервиса API-ключей:
+
+   ```bash
+   helm upgrade --install --atomic --wait-for-jobs \
+      --values ./values-keys.yaml \
+      keys ./keys-<core-version>.tgz
+   ```
+
+   Здесь `<core-version>` — версия, с которой был скачан архив `keys-<core-version>.tgz`.
+
+   </TabItem>
+   <TabItem value="registry" label="Из вашего реестра Docker">
+
+   Helm может работать с реестром Docker, который соответствует [спецификации OCI](https://helm.sh/docs/topics/registries/).
+
+   1. На хосте, с которого будут устанавливаться продукты, задайте те же переменные с версиями компонентов и списками чартов, что и при скачивании чартов (см. шаг 3), а также параметры реестра:
+
+      ```bash
+      # Адрес реестра Docker в формате HOST или HOST:PORT, без схемы oci:// или https://
+      export REGISTRY_HOST="docker.registry.example.com"
+      # Пользователь с правами на чтение и запись в реестр: права на запись нужны для загрузки чартов
+      export REGISTRY_USER="registry"
+      # Пароль этого пользователя
+      export REGISTRY_PASSWORD="DOCKERregistryP@ssW0rd"
+      # Флаг для реестра, работающего по HTTP (--plain-http) или с самоподписанным сертификатом (--insecure-skip-tls-verify).
+      # Если реестр работает по HTTPS с доверенным сертификатом, оставьте значение пустым
+      export REGISTRY_INSECURE=""
+      ```
+
+      Значение `REGISTRY_INSECURE` подставляется в команды как отдельный флаг. Пустое значение не влияет на выполнение команд.
+
+   2. Авторизуйтесь в реестре:
+
+      ```bash
+      helm registry login "$REGISTRY_HOST" \
+         --username "$REGISTRY_USER" \
+         --password "$REGISTRY_PASSWORD"
+      ```
+
+   3. Загрузите чарты в реестр:
+
+      ```bash
+      for chart in $CORE_CHARTS; do
+      helm push "$chart-$CORE_VERSION.tgz" \
+         "oci://$REGISTRY_HOST/charts" \
+         $REGISTRY_INSECURE
+      done
+
+      for chart in $PLATFORM_CHARTS; do
+         helm push "$chart-$PLATFORM_VERSION.tgz" \
+            "oci://$REGISTRY_HOST/charts" \
+            $REGISTRY_INSECURE
+      done
+
+      for chart in $PRO_CHARTS; do
+         helm push "$chart-$PRO_VERSION.tgz" \
+            "oci://$REGISTRY_HOST/charts" \
+            $REGISTRY_INSECURE
+      done
+
+      for chart in $CITYLENS_CHARTS; do
+         helm push "$chart-$CITYLENS_VERSION.tgz" \
+            "oci://$REGISTRY_HOST/charts" \
+            $REGISTRY_INSECURE
+      done
+      ```
+
+   4. Проверьте, что чарты доступны в реестре. Например, для чарта сервиса API-ключей:
+
+      ```bash
+      helm show chart "oci://$REGISTRY_HOST/charts/keys" \
+         --version "$CORE_VERSION" \
+         $REGISTRY_INSECURE
+      ```
+
+   5. При установке сервисов по инструкциям <Brand /> в командах `helm upgrade --install` вместо имени чарта из репозитория (например, `2gis-on-premise/keys`) укажите адрес чарта в реестре с префиксом `oci://`.
+
+      **Пример** для сервиса API-ключей:
+
+      ```bash
+      helm upgrade --install --atomic --wait-for-jobs \
+         --values ./values-keys.yaml \
+         keys "oci://$REGISTRY_HOST/charts/keys" \
+         --version "$CORE_VERSION" \
+         $REGISTRY_INSECURE
+      ```
+
+   </TabItem>
+   </Tabs>
+
+##### Возможные ошибки {#offline-installation-errors}
+
+| Ошибка | Причина и решение |
+| ------ | ----------------- |
+| `manifest unknown` или `not found` при выполнении `helm pull` | В параметре `--version` указана версия, которой нет в реестре. Сверьте значение с блоком `components` в файле `dgctl-config.yaml` и с номерами версий компонентов в разделах релизов: см. [Конфигурационный файл 2GIS CLI](./overview/2gis-cli/config). |
+| `x509: certificate signed by unknown authority` | Реестр использует самоподписанный сертификат. Добавьте сертификат центра сертификации (CA) в доверенные или укажите флаг `--insecure-skip-tls-verify`. |
+| `http: server gave HTTP response to HTTPS client` | Реестр работает по HTTP. Укажите флаг `--plain-http`. |
+| Под не запускается, в событиях пода указан статус `ImagePullBackOff` | Не создан секрет Kubernetes `onpremise-registry-creds`. См. [Создайте секрет Kubernetes для доступа к реестру Docker](#create-secret). |
 
 ### 1.3. Получите артефакты установки {#artifacts}
 
