@@ -5,17 +5,99 @@ sidebar: monitoring
 
 Вы можете создавать **задачи** для агентов, например: доставить груз, провести инспекцию и т. д. Подробнее о задачах см. в разделе [Задачи](/monitoring/administrator/tasks) Руководства администратора.
 
+## Создание задачи {#creating-task}
+
+Чтобы создать задачу, отправьте POST-запрос к [`/v1/tasks`](/monitoring/api/reference/tasks#tag/tasks/operation/createTask) и передайте в теле запроса следующие параметры:
+
+* `template_id` (обязательный параметр) — ID [шаблона задачи](/monitoring/api/examples/templates).
+* `attributes` (обязательный параметр) — массив атрибутов задачи. Каждый атрибут содержит следующие параметры:
+
+   * `attribute_id` (обязательный параметр) — идентификатор атрибута, указанный в [шаблоне задачи](/monitoring/api/examples/templates#getting-task-template).
+   * `type` (обязательный параметр) — тип атрибута, указанный в [шаблоне задачи](/monitoring/api/examples/templates#getting-task-template).
+   * `value` — значение атрибута. Тип значения зависит от типа атрибута.
+
+**Пример запроса:**
+
+```bash
+curl --request POST \
+   --url 'https://geoflow.2gis.ru/api/public/v1/tasks' \
+   --header 'Authorization: Bearer <token>' \
+   --header 'Content-Type: application/json' \
+   --data '{
+      "template_id": "ba92abba-3cfe-4611-8be5-608c208b8273",
+      "attributes": [
+         {
+            "data": {
+               "attribute_id": "c29c9443-4f1d-4488-ae1f-0e0a7f039150",
+               "type": "time_windows_settings",
+               "value": {
+                  "timezone": "Europe/Moscow",
+                  "time_windows": [
+                     {
+                        "from": "2026-11-25T09:00:00Z",
+                        "to": "2026-11-25T12:00:00Z"
+                     }
+                  ]
+               }
+            }
+         }
+      ]
+   }'
+```
+
+**Пример ответа:**
+
+<details>
+<summary><code>response.json</code></summary>
+
+```json
+{
+    "id": "2206e14e-195e-43be-97b5-3e9ca53f032a",
+    "template_id": "ba92abba-3cfe-4611-8be5-608c208b8273",
+    "attributes": [
+        {
+            "data": {
+                "attribute_id": "e69a5ebf-7cc0-4cde-a942-afbae7c60480",
+                "type": "text",
+                "value": "T-027"
+            }
+        },
+        {
+            "data": {
+                "attribute_id": "c29c9443-4f1d-4488-ae1f-0e0a7f039150",
+                "type": "time_windows_settings",
+                "value": {
+                    "timezone": "Europe/Moscow",
+                    "time_windows": [
+                        {
+                            "from": "2026-11-25T09:00:00Z",
+                            "to": "2026-11-25T12:00:00Z"
+                        }
+                    ],
+                    "is_hard": false
+                }
+            }
+        }
+    ],
+    "status_alias": "created",
+    "created_at": "2026-11-24T17:00:21.111305Z",
+    "updated_at": "2026-11-24T17:00:21.111305Z"
+}
+```
+
+</details>
+
 ## Получение списка задач {#getting-tasks-list}
 
 Вы можете получить список задач с данными о них: ID задачи, ID шаблона, статусом, датой и временем создания и обновления и списком атрибутов.
 
-Чтобы получить список задач, отправьте GET-запрос к [/v1/tasks](/monitoring/api/reference/tasks#tag/tasks/operation/listTasks) с параметром `limit` — максимальным количеством задач в ответе от 1 до 100.
+Чтобы получить список задач, отправьте GET-запрос к [`/v1/tasks`](/monitoring/api/reference/tasks#tag/tasks/operation/listTasks) с параметром `limit` — максимальным количеством задач в ответе от 1 до 100.
 
 **Пример запроса:**
 
 ```bash
 curl --request GET \
-   --url 'https://geoflow.2gis.ru/public/api/v1/tasks?limit=2' \
+   --url 'https://geoflow.2gis.ru/api/public/v1/tasks?limit=2' \
    --header 'Authorization: Bearer <token>'
 ```
 
@@ -28,89 +110,103 @@ curl --request GET \
 {
     "items": [
         {
-            "id": "d86f6491-d873-4802-bdb5-ba354245d33e",
-            "template_id": "eaacda1f-251e-40a5-9d2d-b4cba2d462c3",
+            "id": "8d7f74f6-1727-4380-a730-75b3f4adcdfa",
+            "template_id": "22fe47d4-3c9b-4f61-acc0-df66cefd3eb4",
             "attributes": [
                 {
                     "data": {
-                        "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-                        "type": "name",
-                        "value": "Задача 814"
-                    }
-                },
-                {
-                    "data": {
-                        "attribute_id": "9aa20ffb-e130-44a4-8fdf-03ae30ba226b",
-                        "type": "description",
-                        "value": "Продукты"
-                    }
-                },
-                {
-                    "data": {
-                        "attribute_id": "bc53e352-f052-4a40-bea6-8c5267541430",
+                        "attribute_id": "173c199b-2d20-4872-81f5-37c85aca9628",
                         "type": "time_windows_settings",
                         "value": {
-                            "timezone": "Asia/Novosibirsk",
+                            "timezone": "Europe/Moscow",
                             "time_windows": [
                                 {
-                                    "from": "2026-08-25T05:22:00.000Z",
-                                    "to": "2026-08-25T15:22:00.000Z"
+                                    "from": "2026-09-08T07:00:00.000Z",
+                                    "to": "2026-09-08T13:00:00.000Z"
                                 }
                             ],
-                            "is_hard": false
+                            "is_hard": false,
+                            "service_duration_min": 30
                         }
                     }
                 },
                 {
                     "data": {
-                        "attribute_id": "8bc4e8b0-3409-44d5-aad9-069ed1033b5f",
-                        "type": "phone",
-                        "value": "+7 (999) 999-99-99"
+                        "attribute_id": "1495ec00-bbaf-41ec-8cbc-5c79ef56882d",
+                        "type": "text",
+                        "value": "Задача 1"
+                    }
+                },
+                {
+                    "data": {
+                        "attribute_id": "35b72fd7-f039-4799-896b-f7623902631b",
+                        "type": "skill",
+                        "value": [
+                            "8568767c-1c2a-4a29-9160-d14d1bd55993"
+                        ]
+                    }
+                },
+                {
+                    "data": {
+                        "attribute_id": "6f777856-d6a0-486e-a268-92a6f2b5a0f9",
+                        "type": "customer_info",
+                        "value": {
+                            "name": "Анна"
+                        }
                     }
                 }
             ],
             "status_alias": "created",
-            "created_at": "2026-06-15T08:40:34.201829Z",
-            "updated_at": "2026-08-24T08:10:03.423399Z"
+            "created_at": "2026-09-01T14:11:37.451586Z",
+            "updated_at": "2026-11-24T16:55:12.770537Z"
         },
         {
-            "id": "782700da-3370-444e-9cae-f13c80cf6cf2",
-            "template_id": "eaacda1f-251e-40a5-9d2d-b4cba2d462c3",
+            "id": "e6d3e178-fe65-4201-95e7-37f5f4d94741",
+            "template_id": "22fe47d4-3c9b-4f61-acc0-df66cefd3eb4",
             "attributes": [
                 {
                     "data": {
-                        "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-                        "type": "name",
-                        "value": "Задача 815"
+                        "attribute_id": "35b72fd7-f039-4799-896b-f7623902631b",
+                        "type": "skill"
                     }
                 },
                 {
                     "data": {
-                        "attribute_id": "bc53e352-f052-4a40-bea6-8c5267541430",
-                        "type": "time_windows_settings",
+                        "attribute_id": "6f777856-d6a0-486e-a268-92a6f2b5a0f9",
+                        "type": "customer_info",
                         "value": {
-                            "timezone": "Asia/Novosibirsk",
-                            "time_windows": [
-                                {
-                                    "from": "2026-08-25T05:22:00.000Z",
-                                    "to": "2026-08-25T08:55:00.000Z"
-                                }
-                            ],
-                            "is_hard": false
+                            "name": "Иван"
                         }
                     }
                 },
                 {
                     "data": {
-                        "attribute_id": "9aa20ffb-e130-44a4-8fdf-03ae30ba226b",
-                        "type": "description",
-                        "value": "Продукты 2"
+                        "attribute_id": "173c199b-2d20-4872-81f5-37c85aca9628",
+                        "type": "time_windows_settings",
+                        "value": {
+                            "timezone": "Europe/Moscow",
+                            "time_windows": [
+                                {
+                                    "from": "2026-09-08T07:00:00.000Z",
+                                    "to": "2026-09-08T17:00:00.000Z"
+                                }
+                            ],
+                            "is_hard": false,
+                            "service_duration_min": 20
+                        }
+                    }
+                },
+                {
+                    "data": {
+                        "attribute_id": "1495ec00-bbaf-41ec-8cbc-5c79ef56882d",
+                        "type": "text",
+                        "value": "Задача 2"
                     }
                 }
             ],
             "status_alias": "created",
-            "created_at": "2026-06-15T08:40:34.210945Z",
-            "updated_at": "2026-08-24T08:10:34.501092Z"
+            "created_at": "2026-09-01T14:12:31.855837Z",
+            "updated_at": "2026-11-24T16:55:28.126418Z"
         }
     ],
     "cursor": {}
@@ -131,7 +227,7 @@ curl --request GET \
 
 ```bash
 curl --request GET \
-   --url 'https://geoflow.2gis.ru/public/api/v1/tasks/402ed0c2-e7a5-404e-bee2-e1695ec65bb2' \
+   --url 'https://geoflow.2gis.ru/api/public/v1/tasks/8d7f74f6-1727-4380-a730-75b3f4adcdfa' \
    --header 'Authorization: Bearer <token>'
 ```
 
@@ -142,57 +238,46 @@ curl --request GET \
 
 ```json
 {
-    "id": "402ed0c2-e7a5-404e-bee2-e1695ec65bb2",
-    "template_id": "eaacda1f-251e-40a5-9d2d-b4cba2d462c3",
+    "id": "8d7f74f6-1727-4380-a730-75b3f4adcdfa",
+    "template_id": "22fe47d4-3c9b-4f61-acc0-df66cefd3eb4",
     "attributes": [
         {
             "data": {
-                "attribute_id": "8c8c5809-3cdf-41a3-bf19-9c47bf45aad9",
+                "attribute_id": "1495ec00-bbaf-41ec-8cbc-5c79ef56882d",
                 "type": "text",
-                "value": "Задача 12136"
+                "value": "Задача 1"
             }
         },
         {
             "data": {
-                "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-                "type": "name",
-                "value": "Инспекция"
-            }
-        },
-        {
-            "data": {
-                "attribute_id": "9aa20ffb-e130-44a4-8fdf-03ae30ba226b",
-                "type": "description",
-                "value": "Продукты"
-            }
-        },
-        {
-            "data": {
-                "attribute_id": "bc53e352-f052-4a40-bea6-8c5267541430",
+                "attribute_id": "173c199b-2d20-4872-81f5-37c85aca9628",
                 "type": "time_windows_settings",
                 "value": {
-                    "timezone": "Asia/Novosibirsk",
+                    "timezone": "Europe/Moscow",
                     "time_windows": [
                         {
-                            "from": "2026-08-26T05:22:00.000Z",
-                            "to": "2026-08-26T08:06:00.000Z"
+                            "from": "2026-09-08T07:00:00.000Z",
+                            "to": "2026-09-08T13:00:00.000Z"
                         }
                     ],
-                    "is_hard": false
+                    "is_hard": false,
+                    "service_duration_min": 30
                 }
             }
         },
         {
             "data": {
-                "attribute_id": "8bc4e8b0-3409-44d5-aad9-069ed1033b5f",
-                "type": "phone",
-                "value": "+7 (999) 999-99-99"
+                "attribute_id": "35b72fd7-f039-4799-896b-f7623902631b",
+                "type": "skill",
+                "value": [
+                    "8568767c-1c2a-4a29-9160-d14d1bd55993"
+                ]
             }
         }
     ],
     "status_alias": "created",
-    "created_at": "2026-06-15T08:40:34.216738Z",
-    "updated_at": "2026-08-24T08:10:53.13097Z"
+    "created_at": "2026-09-01T14:11:37.451586Z",
+    "updated_at": "2026-11-24T16:55:12.770537Z"
 }
 ```
 
@@ -200,44 +285,43 @@ curl --request GET \
 
 Каждый атрибут содержит ID, тип и значение.
 
-## Создание задачи {#creating-task}
+## Изменение задачи {#updating-task}
 
-Чтобы создать задачу, отправьте POST-запрос к [/v1/tasks](/monitoring/api/reference/tasks#tag/tasks/operation/createTask) со следующими параметрами:
+:::warning
 
-* `template_id` (обязательный параметр) — ID [шаблона задачи](/monitoring/api/examples/templates).
-* `attributes` (обязательный параметр) — список атрибутов задачи. Каждый объект `data` должен содержать:
+Задача полностью заменяется. Если вы не указали в теле запроса параметр, он удалится.
 
-   * `attribute_id` (обязательный параметр) — ID атрибута, указанный в [шаблоне задачи](/monitoring/api/examples/templates#getting-task-template).
+:::
+
+Чтобы изменить задачу, отправьте PUT-запрос к [`/v1/tasks/{id}`](/monitoring/api/reference/tasks#tag/tasks/operation/updateTask), где `{id}` — идентификатор задачи, и передайте в теле запроса новые значения параметров:
+
+* `id` (обязательный параметр) — идентификатор задачи, должен совпадать с идентификатором в URL.
+* `attributes` — массив атрибутов задачи. Каждый атрибут содержит следующие параметры:
+
+   * `attribute_id` (обязательный параметр) — идентификатор атрибута, указанный в [шаблоне задачи](/monitoring/api/examples/templates#getting-task-template).
    * `type` (обязательный параметр) — тип атрибута, указанный в [шаблоне задачи](/monitoring/api/examples/templates#getting-task-template).
-   * `value` — значение атрибута.
+   * `value` — значение атрибута. Тип значения зависит от типа атрибута.
 
 **Пример запроса:**
 
 ```bash
-curl --request POST \
-   --url 'https://geoflow.2gis.ru/public/api/v1/tasks' \
+curl --request PUT \
+   --url 'https://geoflow.2gis.ru/api/public/v1/tasks/2206e14e-195e-43be-97b5-3e9ca53f032a' \
    --header 'Authorization: Bearer <token>' \
    --header 'Content-Type: application/json' \
    --data '{
-      "template_id": "eaacda1f-251e-40a5-9d2d-b4cba2d462c3",
+      "id": "2206e14e-195e-43be-97b5-3e9ca53f032a",
       "attributes": [
          {
             "data": {
-               "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-               "type": "name",
-               "value": "Задача"
-            }
-         },
-         {
-            "data": {
-               "attribute_id": "bc53e352-f052-4a40-bea6-8c5267541430",
+               "attribute_id": "c29c9443-4f1d-4488-ae1f-0e0a7f039150",
                "type": "time_windows_settings",
                "value": {
                   "timezone": "Europe/Moscow",
                   "time_windows": [
                      {
-                        "from": "2026-09-20T09:00:00Z",
-                        "to": "2026-09-20T12:00:00Z"
+                        "from": "2026-11-26T10:00:00Z",
+                        "to": "2026-11-26T13:00:00Z"
                      }
                   ]
                }
@@ -254,33 +338,19 @@ curl --request POST \
 
 ```json
 {
-    "id": "d510b69a-ce4b-4c6f-bd8b-76c1da962a84",
-    "template_id": "eaacda1f-251e-40a5-9d2d-b4cba2d462c3",
+    "id": "2206e14e-195e-43be-97b5-3e9ca53f032a",
+    "template_id": "ba92abba-3cfe-4611-8be5-608c208b8273",
     "attributes": [
         {
             "data": {
-                "attribute_id": "8c8c5809-3cdf-41a3-bf19-9c47bf45aad9",
-                "type": "text",
-                "value": "T-316"
-            }
-        },
-        {
-            "data": {
-                "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-                "type": "name",
-                "value": "Задача"
-            }
-        },
-        {
-            "data": {
-                "attribute_id": "bc53e352-f052-4a40-bea6-8c5267541430",
+                "attribute_id": "c29c9443-4f1d-4488-ae1f-0e0a7f039150",
                 "type": "time_windows_settings",
                 "value": {
                     "timezone": "Europe/Moscow",
                     "time_windows": [
                         {
-                            "from": "2026-09-20T09:00:00Z",
-                            "to": "2026-09-20T12:00:00Z"
+                            "from": "2026-11-26T10:00:00Z",
+                            "to": "2026-11-26T13:00:00Z"
                         }
                     ],
                     "is_hard": false
@@ -289,59 +359,8 @@ curl --request POST \
         }
     ],
     "status_alias": "created",
-    "created_at": "2026-09-17T11:52:43.826551Z",
-    "updated_at": "2026-09-17T11:52:43.826551Z"
-}
-```
-
-</details>
-
-## Обновление задачи {#updating-task}
-
-Чтобы обновить данные задачи, отправьте PUT-запрос к [`/v1/tasks/{id}`](/monitoring/api/reference/tasks#tag/tasks/operation/updateTask), где `{id}` — идентификатор задачи, и передайте в теле запроса новые данные.
-
-**Пример запроса:**
-
-```bash
-curl --request PUT \
-   --url 'https://geoflow.2gis.ru/public/api/v1/tasks/da6e2e9b-3152-4425-a330-abb1fca5956b' \
-   --header 'Authorization: Bearer <token>' \
-   --header 'Content-Type: application/json' \
-   --data '{
-      "id": "da6e2e9b-3152-4425-a330-abb1fca5956b",
-      "attributes": [
-         {
-            "data": {
-               "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-               "type": "name",
-               "value": "Задача 1"
-            }
-         }
-      ]
-   }'
-```
-
-**Пример ответа:**
-
-<details>
-<summary><code>response.json</code></summary>
-
-```json
-{
-    "id": "da6e2e9b-3152-4425-a330-abb1fca5956b",
-    "template_id": "eaacda1f-251e-40a5-9d2d-b4cba2d462c3",
-    "attributes": [
-        {
-            "data": {
-                "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-                "type": "name",
-                "value": "Задача 1"
-            }
-        }
-    ],
-    "status_alias": "created",
-    "created_at": "2026-09-22T13:01:10.648376Z",
-    "updated_at": "2026-09-22T13:01:54.321587Z"
+    "created_at": "2026-11-24T17:00:21.111305Z",
+    "updated_at": "2026-11-24T17:06:58.121715Z"
 }
 ```
 
@@ -349,7 +368,7 @@ curl --request PUT \
 
 ## Изменение статуса задачи {#updating-task-status}
 
-Чтобы изменить статус задачи, отправьте PUT-запрос к [`/v1/tasks/{id}/status`](/monitoring/api/reference/tasks#tag/tasks/operation/setTaskStatus), где `{id}` — идентификатор задачи, с параметром `status_alias` — новым статусом задачи.
+Чтобы изменить статус задачи, отправьте PUT-запрос к [`/v1/tasks/{id}/status`](/monitoring/api/reference/tasks#tag/tasks/operation/setTaskStatus), где `{id}` — идентификатор задачи, и передайте в теле запроса обязательный параметр `status_alias` — новый статус задачи.
 
 Возможные статусы задач:
 
@@ -363,12 +382,12 @@ curl --request PUT \
 
 ```bash
 curl --request PUT \
-   --url 'https://geoflow.2gis.ru/public/api/v1/tasks/d510b69a-ce4b-4c6f-bd8b-76c1da962a84/status' \
+   --url 'https://geoflow.2gis.ru/api/public/v1/tasks/2206e14e-195e-43be-97b5-3e9ca53f032a/status' \
    --header 'Authorization: Bearer <token>' \
    --header 'Content-Type: application/json' \
    --data '{
-    "status_alias": "completed"
-  }'
+      "status_alias": "completed"
+   }'
 ```
 
 **Пример ответа:**
@@ -378,33 +397,26 @@ curl --request PUT \
 
 ```json
 {
-    "id": "d510b69a-ce4b-4c6f-bd8b-76c1da962a84",
-    "template_id": "eaacda1f-251e-40a5-9d2d-b4cba2d462c3",
+    "id": "2206e14e-195e-43be-97b5-3e9ca53f032a",
+    "template_id": "ba92abba-3cfe-4611-8be5-608c208b8273",
     "attributes": [
         {
             "data": {
-                "attribute_id": "8c8c5809-3cdf-41a3-bf19-9c47bf45aad9",
+                "attribute_id": "e69a5ebf-7cc0-4cde-a942-afbae7c60480",
                 "type": "text",
-                "value": "T-316"
+                "value": "T-027"
             }
         },
         {
             "data": {
-                "attribute_id": "d227f3d3-0c17-409e-9820-8e4f713be6e6",
-                "type": "name",
-                "value": "Задача 1"
-            }
-        },
-        {
-            "data": {
-                "attribute_id": "bc53e352-f052-4a40-bea6-8c5267541430",
+                "attribute_id": "c29c9443-4f1d-4488-ae1f-0e0a7f039150",
                 "type": "time_windows_settings",
                 "value": {
                     "timezone": "Europe/Moscow",
                     "time_windows": [
                         {
-                            "from": "2026-09-20T09:00:00Z",
-                            "to": "2026-09-20T12:00:00Z"
+                            "from": "2026-11-26T10:00:00Z",
+                            "to": "2026-11-26T13:00:00Z"
                         }
                     ],
                     "is_hard": false
@@ -413,8 +425,8 @@ curl --request PUT \
         }
     ],
     "status_alias": "completed",
-    "created_at": "2026-09-17T11:52:43.826551Z",
-    "updated_at": "2026-09-18T09:47:18.260846Z"
+    "created_at": "2026-11-24T17:00:21.111305Z",
+    "updated_at": "2026-11-24T17:09:13.609193Z"
 }
 ```
 

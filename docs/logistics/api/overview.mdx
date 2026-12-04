@@ -7,13 +7,13 @@ sidebar: logistics
 
 ## Основные возможности {#main-features}
 
-С помощью Публичного API вы можете:
+С помощью Публичного API вы можете создавать, просматривать, изменять и удалять:
 
-* Создавать пользователей мобильного приложения и отправлять им приглашения, а также синхронизировать агентов и учётные записи пользователей мобильного приложения.
-* Просматривать справочники, навыки и их данные.
-* Просматривать шаблоны агентов и задач. Создание и изменение шаблонов агентов и задач через Публичный API недоступно, для этого используйте [веб-панель администратора](/logistics/administrator/managing/templates).
-* Создавать и удалять агентов, просматривать и обновлять их данные.
-* Создавать задачи, просматривать и обновлять их данные, изменять статус.
+* [пользователей](/logistics/api/examples/users) мобильного приложения, а также отправлять им приглашения, блокировать и разблокировать их;
+* [справочники](/logistics/api/examples/directories), [навыки](/logistics/api/examples/skills) и [склады](/logistics/api/examples/depots);
+* [шаблоны](/logistics/api/examples/templates) агентов и задач;
+* [агентов](/logistics/api/examples/agents);
+* [задачи](/logistics/api/examples/tasks), а также изменять их статус.
 
 Подробнее см. в [примерах](/logistics/api/examples/users) и в [Справочнике API](/logistics/api/reference/token).
 
@@ -21,7 +21,7 @@ sidebar: logistics
 
 ### Получение токена доступа {#getting-access-token}
 
-Вы можете отправлять запросы к [/v1/healthcheck](/logistics/api/reference/healthcheck#tag/health/operation/healthcheck) и [/oauth/token](/logistics/api/reference/token#tag/oauth/operation/exchangeToken) без токена. Для работы с остальными endpoint-ами получите Bearer-токен доступа. Для получения токена нужно создать учётные данные (Client ID и Client Secret), так как запросы к API выполняются не от имени пользователя, а от имени организации.
+Вы можете отправлять запросы к [`/v1/healthcheck`](/logistics/api/reference/healthcheck#tag/health/operation/healthcheck) и [`/oauth/token`](/logistics/api/reference/token#tag/oauth/operation/exchangeToken) без токена. Для работы с остальными endpoint-ами получите Bearer-токен доступа. Для получения токена нужно создать учётные данные (Client ID и Client Secret), так как запросы к API выполняются не от имени пользователя, а от имени организации.
 
 1. Чтобы активировать возможность создания учётных данных, обратитесь к менеджеру <Brand />.
 2. Откройте веб-панель администратора 2ГИС ГеоПоток: Логистика.
@@ -30,7 +30,7 @@ sidebar: logistics
       Открыть 2ГИС ГеоПоток: Логистика
    </CtaButton>
 
-3. Перейдите на вкладку **Компания**.
+3. Перейдите на вкладку **Компания → API**.
 4. Нажмите **Добавить учётные данные**.
 5. Укажите параметры учётных данных:
 
@@ -51,11 +51,11 @@ sidebar: logistics
    }
    ```
 
-8. Чтобы выпустить токен доступа, отправьте POST-запрос к [/oauth/token](/logistics/api/reference/token#tag/oauth/operation/exchangeToken):
+8. Чтобы выпустить токен доступа, отправьте POST-запрос к [`/oauth/token`](/logistics/api/reference/token#tag/oauth/operation/exchangeToken):
 
    ```bash
    curl --request POST \
-      --url 'https://geoflow.2gis.ru/public/api/oauth/token' \
+      --url 'https://geoflow.2gis.ru/api/public/oauth/token' \
       --header 'Content-Type: application/x-www-form-urlencoded' \
       --data 'grant_type=client_credentials' \
       --data 'client_id=<client_id>' \
@@ -87,7 +87,7 @@ Authorization: Bearer <token>
 
 ```bash
 curl --request GET \
-   --url 'https://geoflow.2gis.ru/public/api/v1/skills?limit=3' \
+   --url 'https://geoflow.2gis.ru/api/public/v1/skills?limit=3' \
    --header 'Authorization: Bearer <token>'
 ```
 
@@ -138,7 +138,7 @@ curl --request GET \
 
 Вы можете изменить название и срок действия пары Client ID и Client Secret. Изменить сами значения нельзя, поэтому при необходимости создайте новые учётные данные.
 
-1. Перейдите на вкладку **Компания**.
+1. Перейдите на вкладку **Компания → API**.
 2. В строке учётных данных нажмите значок ![Меню данных](/img/menu-dots-horizontal.svg) и выберите **Изменить**.
 3. Внесите изменения в параметры учётных данных.
 4. Нажмите **Сохранить**.
@@ -147,7 +147,7 @@ curl --request GET \
 
 При отзыве учётных данных вы не сможете использовать их для получения токена доступа.
 
-1. Перейдите на вкладку **Компания**.
+1. Перейдите на вкладку **Компания → API**.
 2. В строке учётных данных нажмите значок ![Меню данных](/img/menu-dots-horizontal.svg) и выберите **Отозвать**.
 3. Подтвердите отзыв учётных данных.
 
