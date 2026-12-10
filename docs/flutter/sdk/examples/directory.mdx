@@ -13,7 +13,7 @@ sidebar: fluttersdk
 * населённые пункты разного размера (страны, города, регионы, деревни, микрорайоны и т. д.);
 * различные площадные объекты (парки, пляжи и т. д.).
 
-Полный список доступных типов объектов см. в описании класса [ObjectType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ObjectType.html).
+Полный список доступных типов объектов см. в описании класса [ObjectType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ObjectType.html).
 
 ***
 
@@ -25,11 +25,11 @@ sidebar: fluttersdk
 
 ## Создание поисковика {#creating-a-search-engine}
 
-Для поиска объектов в справочнике создайте объект [SearchManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager-class.html) и вызовите один из методов, который определяет режим работы справочника:
+Для поиска объектов в справочнике создайте объект [SearchManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager-class.html) и вызовите один из методов, который определяет режим работы справочника:
 
-* [SearchManager.createOnlineManager()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/createOnlineManager.html) — создаёт онлайн-справочник.
-* [SearchManager.createOfflineManager()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/createOfflineManager.html) — создаёт офлайн-справочник, работающий только с предзагруженными данными.
-* [SearchManager.createSmartManager()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/createSmartManager.html) — создаёт комбинированный справочник, работающий с онлайн-данными при наличии сети и с предзагруженными данными при отсутствии сети.
+* [SearchManager.createOnlineManager()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/createOnlineManager.html) — создаёт онлайн-справочник.
+* [SearchManager.createOfflineManager()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/createOfflineManager.html) — создаёт офлайн-справочник, работающий только с предзагруженными данными.
+* [SearchManager.createSmartManager()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/createSmartManager.html) — создаёт комбинированный справочник, работающий с онлайн-данными при наличии сети и с предзагруженными данными при отсутствии сети.
 
 Пример создания поисковика с онлайн-справочником:
 
@@ -47,7 +47,7 @@ final SearchManager searchManager = sdk.SearchManager.createOnlineManager(contex
 
 ## Формирование поискового запроса {#create-search-query}
 
-Чтобы отправить поисковый запрос, создайте объект [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQuery-class.html) с помощью [SearchQueryBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder-class.html) и передайте его в метод [search()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/search.html).
+Чтобы отправить поисковый запрос, создайте объект [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQuery-class.html) с помощью [SearchQueryBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder-class.html) и передайте его в метод [search()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/search.html).
 
 Поисковый запрос должен состоять из трёх логических компонентов:
 
@@ -56,29 +56,29 @@ final SearchManager searchManager = sdk.SearchManager.createOnlineManager(contex
 
 * Запрос для поиска объекта (что нужно искать?). Вы можете сформулировать запрос с помощью одного из методов ниже:
 
-   * Из текстовой строки с помощью метода [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setQueryText.html). Вы можете сформулировать текстовый запрос для поиска конкретного объекта (`храм Василия Блаженного`) или для получения списка множества объектов по критерию (`магазины музыкальных инструментов`).
-   * По идентификаторам рубрик с помощью метода [setRubricIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setRubricIds.html). Этот способ полезен для создания выборки объектов определённого типа.
+   * Из текстовой строки с помощью метода [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setQueryText.html). Вы можете сформулировать текстовый запрос для поиска конкретного объекта (`храм Василия Блаженного`) или для получения списка множества объектов по критерию (`магазины музыкальных инструментов`).
+   * По идентификаторам рубрик с помощью метода [setRubricIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setRubricIds.html). Этот способ полезен для создания выборки объектов определённого типа.
    * По идентификатору:
 
-      * Организации с помощью метода [setOrgId()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setOrgId.html). Если у организации несколько филиалов, в ответе будут перечислены все точки.
-      * Зданий с помощью метода [setBuildingIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setBuildingIds.html).
-      * Любых объектов с помощью методов поискового движка [searchByIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/searchByIds.html) и [searchByDirectoryObjectIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/searchByDirectoryObjectIds.html).
+      * Организации с помощью метода [setOrgId()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setOrgId.html). Если у организации несколько филиалов, в ответе будут перечислены все точки.
+      * Зданий с помощью метода [setBuildingIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setBuildingIds.html).
+      * Любых объектов с помощью методов поискового движка [searchByIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/searchByIds.html) и [searchByDirectoryObjectIds()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/searchByDirectoryObjectIds.html).
 
 * Геоограничение поиска (где нужно искать?). Вы можете ограничить зону поиска с помощью одного из методов ниже:
 
-   * Поиск внутри полигона: задайте область поиска с помощью метода [setRestrictionGeometry()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setRestrictionGeometry.html) и объекта [PolygonGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PolygonGeometry-class.html).
-   * Поиск в прямоугольной области интереса: задайте координаты с помощью метода [setAreaOfInterest()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setAreaOfInterest.html). Этот метод задаёт приоритетную зону поиска, но не ограничивает поиск строго: если внутри области интереса результаты не найдены, поиск продолжится за пределами области.
-   * Поиск в радиусе вокруг точки: задайте центр поиска с помощью метода [setRestrictionGeometry()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setRestrictionGeometry.html) и объекта [PointGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PointGeometry-class.html), а радиус — с помощью метода [setRadius()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setRadius.html).
-   * Произвольный запрос: если запрос для поиска объекта сформирован с помощью метода [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setQueryText.html), вы можете в этом же тексте указать и геоограничение (`цветы у Бауманской`).
+   * Поиск внутри полигона: задайте область поиска с помощью метода [setRestrictionGeometry()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setRestrictionGeometry.html) и объекта [PolygonGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PolygonGeometry-class.html).
+   * Поиск в прямоугольной области интереса: задайте координаты с помощью метода [setAreaOfInterest()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setAreaOfInterest.html). Этот метод задаёт приоритетную зону поиска, но не ограничивает поиск строго: если внутри области интереса результаты не найдены, поиск продолжится за пределами области.
+   * Поиск в радиусе вокруг точки: задайте центр поиска с помощью метода [setRestrictionGeometry()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setRestrictionGeometry.html) и объекта [PointGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PointGeometry-class.html), а радиус — с помощью метода [setRadius()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setRadius.html).
+   * Произвольный запрос: если запрос для поиска объекта сформирован с помощью метода [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setQueryText.html), вы можете в этом же тексте указать и геоограничение (`цветы у Бауманской`).
 
 * (Необязательный компонент) Дополнительные ограничения результатов поиска с помощью одного или нескольких методов ниже:
 
-   * Поиск объектов определённого типа: перечислите типы объектов с помощью метода [setAllowedResultTypes()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setAllowedResultTypes.html) (например, только здания).
-   * Фильтрация результатов: задайте критерий фильтрации с помощью метода [setDirectoryFilter()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setDirectoryFilter.html) (например, по времени работы).
-   * Сортировка результатов: задайте критерий сортировки с помощью метода [setSortingType()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setSortingType.html) (например, по рейтингу).
-   * Количество результатов на странице: задайте ограничение с помощью метода [setPageSize()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setPageSize.html).
-   * Номер страницы поисковой выдачи: по умолчанию возвращается первая страница. Чтобы получить следующие страницы, используйте метод [fetchNextPage()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Page/fetchNextPage.html).
-   * Локаль для поискового запроса: задайте язык и регион с помощью метода [setLocale()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setLocale.html).
+   * Поиск объектов определённого типа: перечислите типы объектов с помощью метода [setAllowedResultTypes()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setAllowedResultTypes.html) (например, только здания).
+   * Фильтрация результатов: задайте критерий фильтрации с помощью метода [setDirectoryFilter()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setDirectoryFilter.html) (например, по времени работы).
+   * Сортировка результатов: задайте критерий сортировки с помощью метода [setSortingType()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setSortingType.html) (например, по рейтингу).
+   * Количество результатов на странице: задайте ограничение с помощью метода [setPageSize()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setPageSize.html).
+   * Номер страницы поисковой выдачи: по умолчанию возвращается первая страница. Чтобы получить следующие страницы, используйте метод [fetchNextPage()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Page/fetchNextPage.html).
+   * Локаль для поискового запроса: задайте язык и регион с помощью метода [setLocale()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setLocale.html).
 
 </TabItem>
 <TabItem value="sdk-13" label="Для версии SDK 13.x">
@@ -431,7 +431,7 @@ final SearchManager searchManager = sdk.SearchManager.createOnlineManager(contex
    <Tabs>
    <TabItem value="sdk-14" label="Для версии SDK 14.0.0 и выше" default>
 
-   Используйте метод [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setQueryText.html).
+   Используйте метод [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setQueryText.html).
 
    </TabItem>
    <TabItem value="sdk-13" label="Для версии SDK 13.x">
@@ -443,7 +443,7 @@ final SearchManager searchManager = sdk.SearchManager.createOnlineManager(contex
 
    Для более точных результатов укажите в тексте город (посёлок, деревню), где выполняется поиск. Название небольшого населённого пункта (например, деревни) рекомендуется указывать вместе с названием области и другими объединениями, к которым он относится (например, сельским или городским поселением).
 
-* (Рекомендуется) Тип объекта, координаты которого нужно получить, с помощью метода [setAllowedResultTypes()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setAllowedResultTypes.html).
+* (Рекомендуется) Тип объекта, координаты которого нужно получить, с помощью метода [setAllowedResultTypes()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setAllowedResultTypes.html).
 
    Например, чтобы получить координаты здания по адресу «Москва, ул. Тверская 19а»:
 
@@ -474,7 +474,7 @@ final SearchManager searchManager = sdk.SearchManager.createOnlineManager(contex
       </TabItem>
       </Tabs>
 
-В [результате поиска](#get-search-results) вы получите объект справочника [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html). Координаты объекта будут представлены в поле `markerPosition` в виде объекта [GeoPointWithElevation](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPointWithElevation-class.html). Пример:
+В [результате поиска](#get-search-results) вы получите объект справочника [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html). Координаты объекта будут представлены в поле `markerPosition` в виде объекта [GeoPointWithElevation](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPointWithElevation-class.html). Пример:
 
 ```dart
 markerPosition:
@@ -496,7 +496,7 @@ markerPosition:
 <Tabs>
 <TabItem value="sdk-14" label="Для версии SDK 14.0.0 и выше" default>
 
-Используйте метод [setRestrictionGeometry()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setRestrictionGeometry.html) и объект [PointGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PointGeometry-class.html):
+Используйте метод [setRestrictionGeometry()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setRestrictionGeometry.html) и объект [PointGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PointGeometry-class.html):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -524,7 +524,7 @@ final searchQuery = sdk.SearchQueryBuilder
 </TabItem>
 </Tabs>
 
-В [результате поиска](#get-search-results) вы получите объекты справочника [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html). Адрес каждого объекта будет представлен в поле `address` в виде объекта [Address](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Address-class.html). Пример:
+В [результате поиска](#get-search-results) вы получите объекты справочника [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html). Адрес каждого объекта будет представлен в поле `address` в виде объекта [Address](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Address-class.html). Пример:
 
 ```dart
 address:
@@ -557,7 +557,7 @@ address:
 
 ### Изменение параметров поиска {#modify-search-params}
 
-Чтобы изменить или дополнить параметры созданного поискового запроса, создайте новый объект [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQuery-class.html), укажите существующий запрос с помощью метода [fromQuery()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/fromQuery.html) и укажите параметры, которые нужно дополнительно применить. Например, изменить тип сортировки результатов при поиске парковок:
+Чтобы изменить или дополнить параметры созданного поискового запроса, создайте новый объект [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQuery-class.html), укажите существующий запрос с помощью метода [fromQuery()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/fromQuery.html) и укажите параметры, которые нужно дополнительно применить. Например, изменить тип сортировки результатов при поиске парковок:
 
 <Tabs>
 <TabItem value="sdk-14" label="Для версии SDK 14.0.0 и выше" default>
@@ -612,7 +612,7 @@ final searchQueryUpdated = sdk.SearchQueryBuilder
 
 ## Получение результатов поиска {#get-search-results}
 
-Вызов метода [search()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/search.html) возвращает отложенный результат [SearchResult](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchResult-class.html), содержащий список найденных объектов ([DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html)), разделённый на страницы:
+Вызов метода [search()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/search.html) возвращает отложенный результат [SearchResult](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchResult-class.html), содержащий список найденных объектов ([DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html)), разделённый на страницы:
 
 ```dart
 final SearchResult result = await widget._searchManager.search(searchQuery).value;
@@ -620,7 +620,7 @@ final SearchResult result = await widget._searchManager.search(searchQuery).valu
 final Page? searchPage = result.firstPage;
 ```
 
-Чтобы получить следующую страницу результатов поиска, вызовите метод страницы [fetchNextPage()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Page/fetchNextPage.html), который вернёт отложенный результат [Page](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Page-class.html):
+Чтобы получить следующую страницу результатов поиска, вызовите метод страницы [fetchNextPage()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Page/fetchNextPage.html), который вернёт отложенный результат [Page](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Page-class.html):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -630,12 +630,12 @@ final Page? nextPage = await searchPage?.fetchNextPage()?.value;
 
 ### Отображение результатов на карте {#display-search-results}
 
-Координаты всех найденных объектов возвращаются в поле `itemMarkerInfos` результата поиска [SearchResult](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchResult-class.html) в виде списка элементов [ItemMarkerInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ItemMarkerInfo-class.html). Список может содержать не более 15000 элементов.
+Координаты всех найденных объектов возвращаются в поле `itemMarkerInfos` результата поиска [SearchResult](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchResult-class.html) в виде списка элементов [ItemMarkerInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ItemMarkerInfo-class.html). Список может содержать не более 15000 элементов.
 
 Чтобы отобразить на карте маркеры всех найденных объектов:
 
-1. Подготовьте список объектов [Marker](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ItemMarkerInfo-class.html). Чтобы задать позицию маркера (параметр `position`), используйте координаты из поля [ItemMarkerInfo.geoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ItemMarkerInfo-class.html).
-2. Добавьте готовый набор маркеров на карту с помощью метода `addObjects()` менеджера объектов [MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager-class.html). Подробнее см. в инструкции [Добавление нескольких объектов на карту](/flutter/sdk/examples/map#add-multiple-objects).
+1. Подготовьте список объектов [Marker](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ItemMarkerInfo-class.html). Чтобы задать позицию маркера (параметр `position`), используйте координаты из поля [ItemMarkerInfo.geoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ItemMarkerInfo-class.html).
+2. Добавьте готовый набор маркеров на карту с помощью метода `addObjects()` менеджера объектов [MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager-class.html). Подробнее см. в инструкции [Добавление нескольких объектов на карту](/flutter/sdk/examples/map#add-multiple-objects).
 
 ```dart
 import 'package:dgis_mobile_sdk/dgis.dart';
@@ -668,17 +668,17 @@ import 'package:dgis_mobile_sdk/dgis.dart';
 
 ### Структура данных объекта {#object-data-structure}
 
-Результаты поиска по справочнику представлены в виде списка объектов [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html) с наборами свойств. В зависимости от типа объекта часть свойств может не содержать значений.
+Результаты поиска по справочнику представлены в виде списка объектов [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html) с наборами свойств. В зависимости от типа объекта часть свойств может не содержать значений.
 
 :::note[Доступ к данным]
 
-Получение некоторой информации об объектах доступно при дополнительной настройке ключа за отдельную плату: см. описания полей объектов [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html), [Address](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Address-class.html) и [ItemMarkerInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ItemMarkerInfo-class.html). Чтобы обновить настройки вашего ключа доступа, обратитесь в [службу поддержки <Brand />](mailto:api@2gis.ru).
+Получение некоторой информации об объектах доступно при дополнительной настройке ключа за отдельную плату: см. описания полей объектов [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html), [Address](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Address-class.html) и [ItemMarkerInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ItemMarkerInfo-class.html). Чтобы обновить настройки вашего ключа доступа, обратитесь в [службу поддержки <Brand />](mailto:api@2gis.ru).
 
 :::
 
 * Основные свойства для классификации объекта:
 
-  * Тип объекта (`types`) из [ObjectType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ObjectType.html). Один объект может относиться к нескольким типам (например, ТЦ Сан Сити — это одновременно и филиал организации и здание). В этом случае все типы будут перечислены в списке, где первый элемент — основной тип объекта.
+  * Тип объекта (`types`) из [ObjectType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ObjectType.html). Один объект может относиться к нескольким типам (например, ТЦ Сан Сити — это одновременно и филиал организации и здание). В этом случае все типы будут перечислены в списке, где первый элемент — основной тип объекта.
   * Название объекта (`title`) в зависимости от его типа: название организации, достопримечательности, географического объекта. Для жилых домов без названия — адрес.
   * Подтип объекта (`subtitle`) для уточнения. Например, кофейня как подтип организации или жилой дом как подтип здания.
   * Описание объекта (`description`).
@@ -691,7 +691,7 @@ import 'package:dgis_mobile_sdk/dgis.dart';
 * Географические свойства:
 
   * Координаты для размещения маркера на карте (`markerPosition`).
-  * Полный адрес объекта (`address`). Некоторые компоненты адреса доступны только по запросу: см. описание объекта [Address](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Address-class.html).
+  * Полный адрес объекта (`address`). Некоторые компоненты адреса доступны только по запросу: см. описание объекта [Address](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Address-class.html).
   * (Данные по запросу) Информация об этаже здания, на котором расположен объект (`levelId` и `buildingLevels`). Актуально для организаций, которые расположены на определённом этаже многоэтажного здания.
   * (Данные по запросу) Информация о входах в объект (`entrances`) с координатами и другими данными. Актуально как для организаций и зданий, так и для других объектов с физически обозначенными входами (например, парков).
   * (Данные по запросу) Дополнительная информация для уточнения адреса (`titleAddition`). Например, номер подъезда или номер квартиры.
@@ -737,9 +737,9 @@ import 'package:dgis_mobile_sdk/dgis.dart';
 
 #### Объединение объектов {#hybrid-objects}
 
-Некоторые геообъекты в справочнике могут быть представлены в виде группы объектов разного типа. Например, здание суда — это одновременно и отдельно стоящее здание, и организация внутри этого здания, то есть два разных [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html) с характеристиками здания и организации соответственно. Но поскольку эти `DirectoryObject` относятся к одному и тому же геообъекту, в их структуре данных содержатся ссылки друг на друга.
+Некоторые геообъекты в справочнике могут быть представлены в виде группы объектов разного типа. Например, здание суда — это одновременно и отдельно стоящее здание, и организация внутри этого здания, то есть два разных [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html) с характеристиками здания и организации соответственно. Но поскольку эти `DirectoryObject` относятся к одному и тому же геообъекту, в их структуре данных содержатся ссылки друг на друга.
 
-Информация о связанных объектах содержится в поле `group` в виде списка элементов [GroupItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GroupItem-class.html). Для каждого связанного объекта представлен его тип и идентификатор ([DgisObjectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisObjectId-class.html)), который вы можете в дальнейшем использовать для обращения к этому объекту.
+Информация о связанных объектах содержится в поле `group` в виде списка элементов [GroupItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GroupItem-class.html). Для каждого связанного объекта представлен его тип и идентификатор ([DgisObjectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisObjectId-class.html)), который вы можете в дальнейшем использовать для обращения к этому объекту.
 
 :::note[Доступ к данным]
 
@@ -760,7 +760,7 @@ group: [
 
 #### Примеры {#object-data-examples}
 
-Ниже представлены примеры [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html) разных типов объектов справочника.
+Ниже представлены примеры [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html) разных типов объектов справочника.
 
 * Филиал организации:
 
@@ -1164,7 +1164,7 @@ group: [
 
 ## Поисковые подсказки {#search-suggestions}
 
-Вы можете формировать подсказки для пользователей при текстовом поиске объектов. Для этого создайте объект [SuggestQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SuggestQuery-class.html) с помощью [SuggestQueryBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SuggestQueryBuilder-class.html) и передайте его в метод [suggest()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/suggest.html):
+Вы можете формировать подсказки для пользователей при текстовом поиске объектов. Для этого создайте объект [SuggestQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SuggestQuery-class.html) с помощью [SuggestQueryBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SuggestQueryBuilder-class.html) и передайте его в метод [suggest()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/suggest.html):
 
 <Tabs>
 <TabItem value="sdk-14" label="Для версии SDK 14.0.0 и выше" default>
@@ -1191,13 +1191,13 @@ final suggestResult = await searchManager.suggest(suggestQuery).value;
 </TabItem>
 </Tabs>
 
-Вызов вернёт отложенный результат [SuggestResult](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SuggestResult-class.html), содержащий список подсказок ([Suggest](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Suggest-class.html)). Подробнее о формировании подсказок см. в документации [Suggest API](/api/search/suggest/overview).
+Вызов вернёт отложенный результат [SuggestResult](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SuggestResult-class.html), содержащий список подсказок ([Suggest](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Suggest-class.html)). Подробнее о формировании подсказок см. в документации [Suggest API](/api/search/suggest/overview).
 
-Когда пользователь выбирает одну из предложенных подсказок, вы можете настроить реакцию на это событие с помощью обработчика [SuggestHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SuggestHandler-class.html) одного из следующих типов:
+Когда пользователь выбирает одну из предложенных подсказок, вы можете настроить реакцию на это событие с помощью обработчика [SuggestHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SuggestHandler-class.html) одного из следующих типов:
 
-* [SuggestObjectHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SuggestObjectHandler-class.html) — возвращает объект справочника [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html).
-* [PerformSearchHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PerformSearchHandler-class.html) — возвращает объект поискового запроса [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQuery-class.html). Вы можете использовать этот объект для дальнейшего поиска: передайте его в метод [SearchManager.search()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchManager/search.html) или создайте на его основе новый [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQuery-class.html) с дополнительными параметрами с помощью метода [fromQuery()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/fromQuery.html) (подробнее см. в разделе [Изменение параметров поиска](#modify-search-params)).
-* [IncompleteTextHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IncompleteTextHandler-class.html) — возвращает автоматически дополненный текст подсказки, который можно использовать для дальнейшего формирования поискового запроса с помощью метода [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/setQueryText.html) в SDK 14.0.0 и выше или [fromQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryBuilder/fromQueryText.html) в SDK 13.x.
+* [SuggestObjectHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SuggestObjectHandler-class.html) — возвращает объект справочника [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html).
+* [PerformSearchHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PerformSearchHandler-class.html) — возвращает объект поискового запроса [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQuery-class.html). Вы можете использовать этот объект для дальнейшего поиска: передайте его в метод [SearchManager.search()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchManager/search.html) или создайте на его основе новый [SearchQuery](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQuery-class.html) с дополнительными параметрами с помощью метода [fromQuery()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/fromQuery.html) (подробнее см. в разделе [Изменение параметров поиска](#modify-search-params)).
+* [IncompleteTextHandler](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IncompleteTextHandler-class.html) — возвращает автоматически дополненный текст подсказки, который можно использовать для дальнейшего формирования поискового запроса с помощью метода [setQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/setQueryText.html) в SDK 14.0.0 и выше или [fromQueryText()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryBuilder/fromQueryText.html) в SDK 13.x.
 
 Пример функции для применения всех типов обработчика:
 
@@ -1219,17 +1219,17 @@ void handleSuggestHandler(sdk.SuggestHandler handler) {
 
 ## История поиска {#search-history}
 
-Вы можете работать с историей поиска с помощью [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory-class.html).
+Вы можете работать с историей поиска с помощью [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory-class.html).
 
-В истории поиска могут храниться элементы двух типов: объекты справочника ([DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html)) и поисковые запросы ([SearchQueryWithInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryWithInfo-class.html)).
+В истории поиска могут храниться элементы двух типов: объекты справочника ([DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html)) и поисковые запросы ([SearchQueryWithInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryWithInfo-class.html)).
 
 ### Добавление элементов в историю поиска {#add-elements-to-history}
 
-Вы можете добавить элементы в историю поиска в виде объектов [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistoryItem-class.html) по одному или списком. Порядок элементов в списке сохранится при добавлении в историю.
+Вы можете добавить элементы в историю поиска в виде объектов [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistoryItem-class.html) по одному или списком. Порядок элементов в списке сохранится при добавлении в историю.
 
-1. Создайте объект [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistoryItem-class.html) и передайте ему один из следующих объектов в зависимости от типа добавляемого элемента:
+1. Создайте объект [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistoryItem-class.html) и передайте ему один из следующих объектов в зависимости от типа добавляемого элемента:
 
-   * Для поискового запроса: [SearchQueryWithInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchQueryWithInfo-class.html) с указанием нужного поискового запроса в параметре `searchQuery`. Дополнительно `SearchQueryWithInfo` может содержать заголовок и подзаголовок, которые отобразятся в выдаче истории поиска.
+   * Для поискового запроса: [SearchQueryWithInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchQueryWithInfo-class.html) с указанием нужного поискового запроса в параметре `searchQuery`. Дополнительно `SearchQueryWithInfo` может содержать заголовок и подзаголовок, которые отобразятся в выдаче истории поиска.
 
       ```dart
       // Создать объект SearchQueryWithInfo
@@ -1242,19 +1242,19 @@ void handleSuggestHandler(sdk.SuggestHandler handler) {
       final searchHistoryItem = sdk.SearchHistoryItem.searchQuery(searchQueryWithInfo);
       ```
 
-   * Для объекта справочника: [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject-class.html).
+   * Для объекта справочника: [DirectoryObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject-class.html).
 
       ```dart
       final searchHistoryItem = sdk.SearchHistoryItem.directoryObject(directoryObject);
       ```
 
-2. Создайте объект [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory-class.html):
+2. Создайте объект [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory-class.html):
 
    ```dart
    final searchHistory = sdk.SearchHistory(sdkContext);
    ```
 
-3. Добавьте элементы в историю поиска по одному или списком с помощью методов [addItem()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory/addItem.html) или [addItems()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory/addItems.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory-class.html) соответственно:
+3. Добавьте элементы в историю поиска по одному или списком с помощью методов [addItem()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory/addItem.html) или [addItems()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory/addItems.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory-class.html) соответственно:
 
    * Добавить один элемент:
 
@@ -1272,11 +1272,11 @@ void handleSuggestHandler(sdk.SuggestHandler handler) {
 
 ### Отображение истории поиска {#show-history-page}
 
-Чтобы показать страницу поиска со списком элементов, создайте объект [SearchHistoryPage](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistoryPage-class.html) и передайте его в метод [items()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory/items.html). Дополнительно вы можете настроить следующие параметры:
+Чтобы показать страницу поиска со списком элементов, создайте объект [SearchHistoryPage](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistoryPage-class.html) и передайте его в метод [items()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory/items.html). Дополнительно вы можете настроить следующие параметры:
 
 * Ограничить количество элементов на странице (параметр `limit`). Значение по умолчанию — 100.
 * Задать смещение относительно начала списка (параметр `offset`): сколько элементов с начала списка пропустить. Значение по умолчанию — 0 (смещение отсутствует, список отображается с самого начала).
-* Отфильтровать список по типу элементов (параметр `filter`). Доступные фильтры перечислены в [SearchHistoryFilter](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistoryFilter.html). Например, чтобы показывать в истории только поисковые запросы, используйте значение `searchQuery`. По умолчанию фильтрация отсутствует.
+* Отфильтровать список по типу элементов (параметр `filter`). Доступные фильтры перечислены в [SearchHistoryFilter](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistoryFilter.html). Например, чтобы показывать в истории только поисковые запросы, используйте значение `searchQuery`. По умолчанию фильтрация отсутствует.
 
 ```dart
 // Создать объект SearchHistory
@@ -1303,19 +1303,19 @@ searchHistory.items(page).then((result) {
 
 Чтобы убрать отдельные элементы из истории поиска:
 
-* Чтобы убрать один элемент, используйте метод [removeItem()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory/removeItem.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory-class.html) и передайте ему нужный объект [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistoryItem-class.html). Подробнее о наполнении `SearchHistoryItem` см. в инструкции [Добавление элементов в историю поиска](#add-elements-to-history).
+* Чтобы убрать один элемент, используйте метод [removeItem()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory/removeItem.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory-class.html) и передайте ему нужный объект [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistoryItem-class.html). Подробнее о наполнении `SearchHistoryItem` см. в инструкции [Добавление элементов в историю поиска](#add-elements-to-history).
 
    ```dart
    searchHistory.removeItem(searchHistoryItem);
    ```
 
-* Чтобы убрать несколько элементов, используйте метод [removeItems()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory/removeItems.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory-class.html) и передайте ему список нужных объектов [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistoryItem-class.html). Подробнее о наполнении `SearchHistoryItem` см. в инструкции [Добавление элементов в историю поиска](#add-elements-to-history).
+* Чтобы убрать несколько элементов, используйте метод [removeItems()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory/removeItems.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory-class.html) и передайте ему список нужных объектов [SearchHistoryItem](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistoryItem-class.html). Подробнее о наполнении `SearchHistoryItem` см. в инструкции [Добавление элементов в историю поиска](#add-elements-to-history).
 
    ```dart
    searchHistory.removeItems(searchHistoryItemsList);
    ```
 
-Чтобы очистить историю поиска полностью, используйте метод [clear()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory/clear.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory-class.html):
+Чтобы очистить историю поиска полностью, используйте метод [clear()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory/clear.html) объекта [SearchHistory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory-class.html):
 
 ```dart
 searchHistory.clear();
@@ -1323,7 +1323,7 @@ searchHistory.clear();
 
 ### Подписка на изменения истории {#subscribe-to-history-changes}
 
-Чтобы отслеживать изменения истории поиска (добавление и удаление элементов), вы можете подписаться на канал [onHistoryChanged](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SearchHistory/onHistoryChanged.html):
+Чтобы отслеживать изменения истории поиска (добавление и удаление элементов), вы можете подписаться на канал [onHistoryChanged](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SearchHistory/onHistoryChanged.html):
 
 ```dart
 final searchHistory = SearchHistory(sdkContext);
@@ -1346,14 +1346,14 @@ searchHistory.onHistoryChanged.listen((changeType) {
 
 Например, по запросу `"Томск Кирова 17 кв 5"` вы получите объект, который содержит информацию с точностью до подъезда.
 
-[DgisObjectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisObjectId-class.html) содержит два идентификатора:
+[DgisObjectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisObjectId-class.html) содержит два идентификатора:
 
-* [objectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisObjectId/objectId.html) — стабильный числовой идентификатор объекта;
-* [entranceId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisObjectId/entranceId.html) — стабильный числовой идентификатор входа/подъезда для объекта.
+* [objectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisObjectId/objectId.html) — стабильный числовой идентификатор объекта;
+* [entranceId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisObjectId/entranceId.html) — стабильный числовой идентификатор входа/подъезда для объекта.
 
-Если [entranceId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisObjectId/entranceId.html) отличен от нуля, то результатом поиска является не просто дом, а конкретный подъезд в доме.
+Если [entranceId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisObjectId/entranceId.html) отличен от нуля, то результатом поиска является не просто дом, а конкретный подъезд в доме.
 
-Если необходимо нарисовать маркер на конкретном подъезде или взять его координаты для построения маршрута, не используйте [markerPosition](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject/markerPosition.html). В этом свойстве будет располагаться позиция, относящаяся к маркеру дома. Для получения позиции подъезда используйте информацию из [entrances](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DirectoryObject/entrances.html):
+Если необходимо нарисовать маркер на конкретном подъезде или взять его координаты для построения маршрута, не используйте [markerPosition](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject/markerPosition.html). В этом свойстве будет располагаться позиция, относящаяся к маркеру дома. Для получения позиции подъезда используйте информацию из [entrances](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DirectoryObject/entrances.html):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;

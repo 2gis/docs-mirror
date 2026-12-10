@@ -14,7 +14,7 @@ sidebar: fluttersdk
 1. Создайте стиль карты и настройте стилевые слои с помощью Редактора стилей: см. инструкцию [Создание стилей и настройка стилевых слоёв](/maps/styles/create). Для создания вы можете использовать базовые стили с готовыми слоями.
 2. Экспортируйте стиль: см. инструкцию [Подключение стиля для Flutter SDK](/maps/styles/connect#flutter-sdk).
 3. Переместите скачанный стиль в проект с мобильным приложением.
-4. Подключите стиль с помощью метода [loadStyle()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/StyleBuilder/loadStyle.html) и укажите объект стиля в качестве параметра `style`:
+4. Подключите стиль с помощью метода [loadStyle()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/StyleBuilder/loadStyle.html) и укажите объект стиля в качестве параметра `style`:
 
    ```dart
    Future<void> _initializeMapOptions() async {
@@ -40,7 +40,7 @@ sidebar: fluttersdk
 Чтобы изменить стиль карты, которая уже добавлена в приложение:
 
 1. Экспортируйте обновлённый стиль из Редактора стилей: см. инструкцию [Подключение стиля для Flutter SDK](/maps/styles/connect#flutter-sdk).
-2. Загрузите новый стиль с помощью [StyleBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/StyleBuilder-class.html) и укажите его в свойстве [style](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/style.html) объекта [Map](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map-class.html):
+2. Загрузите новый стиль с помощью [StyleBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/StyleBuilder-class.html) и укажите его в свойстве [style](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/style.html) объекта [Map](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map-class.html):
 
     ```dart
     // Загрузка стиля из ассетов приложения
@@ -61,7 +61,7 @@ sidebar: fluttersdk
 
 ### При создании карты {#switch-theme-on-map-creation}
 
-Вы можете указать темы при создании карты с помощью параметра [appearance](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapOptions/appearance.html) в `MapAppearance`:
+Вы можете указать темы при создании карты с помощью параметра [appearance](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapOptions/appearance.html) в `MapAppearance`:
 
 ```dart
 final sdk.AutomaticAppearance appearance;
@@ -74,7 +74,7 @@ final options = sdk.MapOptions(appearance:appearance);
 
 ### После создания карты {#switch-theme-after-map-creation}
 
-Изменить тему после создания карты вы можете с помощью параметра [appearance](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapWidgetController/appearance.html) в `MapWidgetController`:
+Изменить тему после создания карты вы можете с помощью параметра [appearance](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapWidgetController/appearance.html) в `MapWidgetController`:
 
 ```dart
 final sdk.AutomaticAppearance appearance;
@@ -102,7 +102,7 @@ mapWidgetController.appearance = appearance;
 
 2. Экспортируйте и подключите стиль: см. инструкцию [Подключение стиля для Flutter SDK](/maps/styles/connect#flutter-sdk).
 
-3. Установите значение `true` для атрибута с помощью метода [setAttributeValue()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Attributes/setAttributeValue.html). Например, чтобы включить отображение слоя парковок:
+3. Установите значение `true` для атрибута с помощью метода [setAttributeValue()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Attributes/setAttributeValue.html). Например, чтобы включить отображение слоя парковок:
 
    ```dart
    map.attributes.setAttributeValue("parkingOn", sdk.AttributeValue.boolean(true));

@@ -76,7 +76,7 @@ dependencies {
 
 Модуль `compose-navigation` содержит экраны и макеты компонентов для интерфейса настроек навигатора. Вы можете использовать готовый экран настроек, который открывается из дашборда навигации, или встроить отдельные компоненты в собственный экран приложения.
 
-Настройки навигатора хранятся в [NavigationSettingsRepository](https://2gis.github.io/android-compose-docs/compose-navigation/ru.dgis.sdk.compose.navigation.settings/-navigation-settings-repository/index.html). Приложение создаёт и хранит экземпляр репозитория, а мобильный SDK использует его и читает из него настройки для управления навигатором и при [построении маршрута](#route-search-options). Используйте один и тот же репозиторий и в интерфейсе настроек навигатора, и в коде построения маршрута. Тогда значения, которые пользователь выбирает в настройках, будут доступны при создании [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html), и приложение учтёт их перед построением маршрута.
+Настройки навигатора хранятся в [NavigationSettingsRepository](https://2gis.github.io/android-compose-docs/compose-navigation/ru.dgis.sdk.compose.navigation.settings/-navigation-settings-repository/index.html). Приложение создаёт и хранит экземпляр репозитория, а мобильный SDK использует его и читает из него настройки для управления навигатором и при [построении маршрута](#route-search-options). Используйте один и тот же репозиторий и в интерфейсе настроек навигатора, и в коде построения маршрута. Тогда значения, которые пользователь выбирает в настройках, будут доступны при создании [RouteSearchOptions](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-search-options), и приложение учтёт их перед построением маршрута.
 
 Если репозиторий передан в [DefaultNavigationControlsState](https://2gis.github.io/android-compose-docs/compose-navigation/ru.dgis.sdk.compose.navigation.controls.defaultcontrols.navigation/-default-navigation-controls-state/index.html), часть настроек применяется к активной сессии навигации автоматически.
 
@@ -240,7 +240,7 @@ fun CustomSettingsScreen(
 
 ### Настройки поиска маршрута {#route-search-options}
 
-Настройки поиска маршрута не применяются автоматически к созданному [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html). Перед построением маршрута приложение должно прочитать нужные значения из того же [NavigationSettingsRepository](https://2gis.github.io/android-compose-docs/compose-navigation/ru.dgis.sdk.compose.navigation.settings/-navigation-settings-repository/index.html), который использовался в интерфейсе настроек.
+Настройки поиска маршрута не применяются автоматически к созданному [RouteSearchOptions](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-search-options). Перед построением маршрута приложение должно прочитать нужные значения из того же [NavigationSettingsRepository](https://2gis.github.io/android-compose-docs/compose-navigation/ru.dgis.sdk.compose.navigation.settings/-navigation-settings-repository/index.html), который использовался в интерфейсе настроек.
 
 Пример для автомобильного маршрута:
 

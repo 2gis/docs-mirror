@@ -186,7 +186,7 @@ repositories {
 
 1. Добавьте [полученный файл ключа](#get-api-key) `dgissdk.key` в `assets` приложения.
 
-2. Вызовите метод [initialize()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DGis/initialize.html) объекта [DGis](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DGis-class.html), указав контекст приложения:
+2. Вызовите метод [initialize()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DGis/initialize.html) объекта [DGis](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DGis-class.html), указав контекст приложения:
 
    ```dart
    import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -202,7 +202,7 @@ repositories {
 
    :::
 
-3. Дополнительно вы можете указать настройки журналирования [LogOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/LogOptions-class.html) и настройки HTTP-клиента [HttpOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/HttpOptions-class.html), например таймаут запроса:
+3. Дополнительно вы можете указать настройки журналирования [LogOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/LogOptions-class.html) и настройки HTTP-клиента [HttpOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/HttpOptions-class.html), например таймаут запроса:
 
    ```dart
    import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -225,7 +225,7 @@ repositories {
 
 ### Vendor Config {#vendor-config}
 
-Для переопределения некоторых настроек работы SDK используется файл в формате [VendorConfig](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/VendorConfig-class.html), который передается при инициализации SDK.
+Для переопределения некоторых настроек работы SDK используется файл в формате [VendorConfig](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/VendorConfig-class.html), который передается при инициализации SDK.
 
 Существует несколько способов создать экземпляр класса `VendorConfig`:
 
@@ -243,7 +243,7 @@ repositories {
 
 1. Обратитесь в [отдел продаж <Brand />](https://dev.2gis.ru/api/mobile-sdk#form), чтобы получить права на работу с офлайн-данными. Вы можете запросить права на офлайн-данные всех компонентов (карта, справочник, построение маршрутов) или выбрать только необходимые.
 
-2. Скачайте файлы с данными для территорий, где необходима офлайн-работа приложения, через [TerritoryManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TerritoryManager-class.html).
+2. Скачайте файлы с данными для территорий, где необходима офлайн-работа приложения, через [TerritoryManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TerritoryManager-class.html).
 
     {/* См. [пример кода для загрузки территорий](https://github.com/2gis/mobile-sdk-android-demo/blob/master/app/src/main/java/ru/dgis/sdk/demo/DownloadTerritoriesActivity.kt). */}
 
@@ -255,7 +255,7 @@ repositories {
 
 ### Язык приложения {#application-language}
 
-Чтобы установить язык приложения, передайте список локалей ([Locale](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Locale-class.html)) в методе `overrideLocales()` класса [LocaleManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/LocaleManager-class.html).
+Чтобы установить язык приложения, передайте список локалей ([Locale](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Locale-class.html)) в методе `overrideLocales()` класса [LocaleManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/LocaleManager-class.html).
 
 :::note[Язык навигатора]
 

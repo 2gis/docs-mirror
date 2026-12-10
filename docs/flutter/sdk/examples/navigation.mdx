@@ -10,7 +10,7 @@ sidebar: fluttersdk
 * Получать [динамические данные маршрута](#dynamic-route-data) в ходе навигации.
 * Настраивать [звуковые оповещения](#sound-notifications) в навигаторе.
 
-Чтобы создать навигатор, используйте готовые элементы интерфейса и класс [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html). Вы можете получать данные о текущем местоположении устройства одним из способов:
+Чтобы создать навигатор, используйте готовые элементы интерфейса и класс [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html). Вы можете получать данные о текущем местоположении устройства одним из способов:
 
 * Использовать стандартный источник данных и при необходимости включить определение текущего местоположения через [Radar API](#radar-api).
 * Настроить навигатор для работы с [собственным источником геопозиции](#custom-location-source).
@@ -19,11 +19,11 @@ sidebar: fluttersdk
 
 ## Начало работы {#getting-started}
 
-Создайте объект [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html).
+Создайте объект [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html).
 
 Чтобы SDK мог получать данные о текущем местоположении устройства, используйте стандартный источник данных или [собственный источник геопозиции](#custom-location-source).
 
-Добавьте на карту маркер с текущей геопозицией устройства с помощью источника данных [MyLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObjectSource-class.html) и передайте его в метод карты [addSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/addSource.html).
+Добавьте на карту маркер с текущей геопозицией устройства с помощью источника данных [MyLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObjectSource-class.html) и передайте его в метод карты [addSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/addSource.html).
 
 ```dart
 import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -41,7 +41,7 @@ map.addSource(locationSource);
 
 Навигатор может работать в трёх режимах: свободная навигация, ведение по маршруту и симуляция ведения.
 
-Настройки навигатора можно изменить через свойства объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html).
+Настройки навигатора можно изменить через свойства объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html).
 
 ## Использование Radar API {#radar-api}
 
@@ -124,7 +124,7 @@ map.addSource(locationSource);
 
 ### Изменение источника геопозиции {#custom-location-source}
 
-В качестве источника данных о текущем местоположении вы можете использовать собственный источник геопозиции. Для этого реализуйте интерфейс [LocationProvider](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/LocationProvider-class.html) и передайте его в параметр `locationProvider` при инициализации SDK.
+В качестве источника данных о текущем местоположении вы можете использовать собственный источник геопозиции. Для этого реализуйте интерфейс [LocationProvider](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/LocationProvider-class.html) и передайте его в параметр `locationProvider` при инициализации SDK.
 
 1. Создайте класс, реализующий интерфейс `LocationProvider`:
 
@@ -206,31 +206,31 @@ map.addSource(locationSource);
 <Tabs>
 <TabItem value="api" label="Через API" default>
 
-1. Преобразуйте подготовленную 3D-модель в объект [ModelData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelData-class.html) с помощью метода [ModelLoader.loadFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelLoader/loadFromAsset.html):
+1. Преобразуйте подготовленную 3D-модель в объект [ModelData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelData-class.html) с помощью метода [ModelLoader.loadFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelLoader/loadFromAsset.html):
 
     ```dart
     final modelData = await sdk.ModelLoader(sdkContext).loadFromAsset('assets/models/model.glb');
     ```
 
-2. Получите провайдер источника маркера геопозиции через свойство [myLocationMapObjectSourceProvider](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager/myLocationMapObjectSourceProvider.html) объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html):
+2. Получите провайдер источника маркера геопозиции через свойство [myLocationMapObjectSourceProvider](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager/myLocationMapObjectSourceProvider.html) объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html):
 
     ```dart
     final sourceProvider = navigationManager.myLocationMapObjectSourceProvider;
     ```
 
-3. Получите источник данных маркера геопозиции через свойство [myLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObjectSourceProvider/myLocationMapObjectSource.html) объекта [MyLocationMapObjectSourceProvider](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObjectSourceProvider-class.html):
+3. Получите источник данных маркера геопозиции через свойство [myLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObjectSourceProvider/myLocationMapObjectSource.html) объекта [MyLocationMapObjectSourceProvider](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObjectSourceProvider-class.html):
 
     ```dart
     final source = sourceProvider.myLocationMapObjectSource;
     ```
 
-4. Получите объект маркера геопозиции через свойство [item](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObjectSource/item.html) объекта [MyLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObjectSource-class.html):
+4. Получите объект маркера геопозиции через свойство [item](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObjectSource/item.html) объекта [MyLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObjectSource-class.html):
 
     ```dart
     final myLocationObject = source.item;
     ```
 
-5. Установите 3D-модель с помощью метода [setModelData()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObject/setModelData.html):
+5. Установите 3D-модель с помощью метода [setModelData()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObject/setModelData.html):
 
     ```dart
     myLocationObject.setModelData(modelData);
@@ -278,7 +278,7 @@ map.addSource(locationSource);
 
 В этом режиме маршрут следования отсутствует, но навигатор будет информировать о превышениях скорости, дорожных камерах, авариях и ремонтных работах.
 
-Чтобы запустить навигатор в этом режиме, нужно вызвать метод [startFreeRoam()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager/startFreeRoam.html) без параметров.
+Чтобы запустить навигатор в этом режиме, нужно вызвать метод [startFreeRoam()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager/startFreeRoam.html) без параметров.
 
 ```dart
 import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -293,7 +293,7 @@ navigationManager.startFreeRoam();
 
 В этом режиме на карте будет построен маршрут от текущего местоположения до указанной точки назначения, и пользователь будет получать инструкции по мере движения.
 
-Чтобы запустить навигатор в этом режиме, нужно вызвать метод [start()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager/start.html) и указать объект [RouteBuildOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteBuildOptions-class.html): координаты точки назначения и настройки маршрута.
+Чтобы запустить навигатор в этом режиме, нужно вызвать метод [start()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager/start.html) и указать объект [RouteBuildOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteBuildOptions-class.html): координаты точки назначения и настройки маршрута.
 
 ```dart
 import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -313,7 +313,7 @@ final routeBuildOptions = sdk.RouteBuildOptions(
 navigationManager.start(routeBuildOptions);
 ```
 
-Дополнительно при вызове метода `start()` можно указать объект [TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRoute-class.html) — готовый маршрут для навигации (см. детали в разделе [Маршруты](/flutter/sdk/examples/routing)). В таком случае навигатор не будет пытаться построить маршрут от текущего местоположения, а начнёт ведение по указанному маршруту.
+Дополнительно при вызове метода `start()` можно указать объект [TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRoute-class.html) — готовый маршрут для навигации (см. детали в разделе [Маршруты](/flutter/sdk/examples/routing)). В таком случае навигатор не будет пытаться построить маршрут от текущего местоположения, а начнёт ведение по указанному маршруту.
 
 ```dart
 navigationManager.start(routeBuildOptions, trafficRoute);
@@ -323,9 +323,9 @@ navigationManager.start(routeBuildOptions, trafficRoute);
 
 В этом режиме навигатор не будет отслеживать реальное местоположение устройства, а запустит симулированное движение по указанному маршруту. Режим удобно использовать для отладки.
 
-Чтобы запустить навигатор в режиме симуляции, нужно вызвать метод [startSimulation()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager/startSimulation.html), указав готовый маршрут ([TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRoute-class.html)) и его настройки ([RouteBuildOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteBuildOptions-class.html)).
+Чтобы запустить навигатор в режиме симуляции, нужно вызвать метод [startSimulation()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager/startSimulation.html), указав готовый маршрут ([TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRoute-class.html)) и его настройки ([RouteBuildOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteBuildOptions-class.html)).
 
-Скорость движения можно изменить с помощью свойства [SimulationSettings.speedMode](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SimulationSettings-class.html) (метры в секунду).
+Скорость движения можно изменить с помощью свойства [SimulationSettings.speedMode](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SimulationSettings-class.html) (метры в секунду).
 
 ```dart
 navigationManager.simulationSettings.speedMode = sdk.SimulationSpeedMode.overSpeed(
@@ -335,7 +335,7 @@ navigationManager.simulationSettings.speedMode = sdk.SimulationSpeedMode.overSpe
 navigationManager.startSimulation(routeBuildOptions, trafficRoute);
 ```
 
-Остановить симуляцию можно с помощью метода [stop()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager/stop.html).
+Остановить симуляцию можно с помощью метода [stop()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager/stop.html).
 
 ```dart
 navigationManager.stop();
@@ -354,7 +354,7 @@ SDK предоставляет возможность строить маршр�
 
 ### Создание маршрута
 
-Создание маршрута происходит по принципам, описанным в разделе [Ведение по маршруту](#turn-by-turn-mode) с несколькими важными дополнениями. При создании конечной точки маршрута [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchPoint-class.html) обязательно указать параметры `objectId` и `levelId`.
+Создание маршрута происходит по принципам, описанным в разделе [Ведение по маршруту](#turn-by-turn-mode) с несколькими важными дополнениями. При создании конечной точки маршрута [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchPoint-class.html) обязательно указать параметры `objectId` и `levelId`.
 
 ```dart
 import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -378,7 +378,7 @@ final routeBuildOptions = sdk.RouteBuildOptions(
 
 ### Отображение маршрута
 
-Для определения вхождения в режим навигации внутри здания можно пользоваться стандартными возможностями SDK, а именно подпиской на канал [indoorChannel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IndoorDetector/indoorChannel.html). Этот канал можно получить из [NavigationManager.indoorDetector](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager/indoorDetector.html).
+Для определения вхождения в режим навигации внутри здания можно пользоваться стандартными возможностями SDK, а именно подпиской на канал [indoorChannel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IndoorDetector/indoorChannel.html). Этот канал можно получить из [NavigationManager.indoorDetector](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager/indoorDetector.html).
 
 ## Альтернативные маршруты {#alternative-routes}
 
@@ -388,7 +388,7 @@ final routeBuildOptions = sdk.RouteBuildOptions(
 
 Альтернативный маршрут показывается на карте в виде линии с бабликом, на котором показана разница во времени движения: сколько времени сэкономит или потеряет пользователь, если перейдёт на альтернативный маршрут. Для перехода на этот маршрут пользователь может нажать на линию маршрута на экране или просто свернуть на развилке на альтернативный маршрут. Если на развилке пользователь продолжает движение по основному маршруту, альтернативный маршрут исчезает с карты.
 
-Чтобы начать ведение по альтернативному маршруту, используйте [AlternativeRouteSelector](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/AlternativeRouteSelector-class.html):
+Чтобы начать ведение по альтернативному маршруту, используйте [AlternativeRouteSelector](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/AlternativeRouteSelector-class.html):
 
 ```dart
 navigationManager.alternativeRouteSelector.selectAlternativeRoute(route);
@@ -407,7 +407,7 @@ navigationManager.alternativeRouteSelector.selectAlternativeRoute(route);
 
 ### Настройки поиска альтернативных маршрутов
 
-Чтобы изменить параметры поиска альтернативных маршрутов, используйте свойство [AlternativeRoutesProviderSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/AlternativeRoutesProviderSettings-class.html) объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html).
+Чтобы изменить параметры поиска альтернативных маршрутов, используйте свойство [AlternativeRoutesProviderSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/AlternativeRoutesProviderSettings-class.html) объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html).
 
 Например, чтобы отключить поиск альтернативных маршрутов и «маршрута лучше», используйте параметры `alternativeRoutesEnabled` и `betterRouteEnabled` соответственно:
 
@@ -423,7 +423,7 @@ navigationManager.alternativeRoutesProviderSettings.alternativeRoutesEnabled = f
 
 ## Динамическая информация о маршруте {#dynamic-route-data}
 
-В процессе навигации вы можете получать динамическую информацию о маршруте через свойство `uiModel` в [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html) и отображать её в UI навигатора. В классе [Model](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Model-class.html) представлены следующие параметры:
+В процессе навигации вы можете получать динамическую информацию о маршруте через свойство `uiModel` в [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html) и отображать её в UI навигатора. В классе [Model](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Model-class.html) представлены следующие параметры:
 
 * состояние навигатора (`state` и `stateChannel`);
 * текущая геопозиция, с которой работает навигатор (`location` и `locationChannel`);
@@ -436,11 +436,11 @@ navigationManager.alternativeRoutesProviderSettings.alternativeRoutesEnabled = f
 * расстояние (`distance`) и время (`duration`) до конца маршрута;
 * флаг режима свободной навигации (`isFreeRoam`).
 
-Информация о маршруте в [Model](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Model-class.html) изменяется динамически относительно текущей позиции пользователя на маршруте. Чтобы получать актуальную позицию, подпишитесь на канал [routePositionChannel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Model/routePositionChannel.html) и затем используйте это значение для получения других данных о маршруте. Подробнее о работе с каналами см. в разделе [Потоки значений](/flutter/sdk/examples/base#data-channels).
+Информация о маршруте в [Model](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Model-class.html) изменяется динамически относительно текущей позиции пользователя на маршруте. Чтобы получать актуальную позицию, подпишитесь на канал [routePositionChannel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Model/routePositionChannel.html) и затем используйте это значение для получения других данных о маршруте. Подробнее о работе с каналами см. в разделе [Потоки значений](/flutter/sdk/examples/base#data-channels).
 
 Например, получите следующую информацию:
 
-* Расстояние ([distance](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelDistanceDuration/distance.html)) и время ([duration](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelDistanceDuration/duration.html)) от текущей точки до конца маршрута:
+* Расстояние ([distance](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelDistanceDuration/distance.html)) и время ([duration](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelDistanceDuration/duration.html)) от текущей точки до конца маршрута:
 
   ```dart
   // Канал для получения позиции на маршруте
@@ -460,7 +460,7 @@ navigationManager.alternativeRoutesProviderSettings.alternativeRoutesEnabled = f
   });
   ```
 
-* Дорожные события и данные о пробках ([dynamicRouteInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Model/dynamicRouteInfo.html)). Данные о дорожных событиях хранятся в контейнере [RoadEventRouteAttribute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventRouteAttribute-class.html), откуда элемент можно получить по позиции на маршруте.
+* Дорожные события и данные о пробках ([dynamicRouteInfo](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Model/dynamicRouteInfo.html)). Данные о дорожных событиях хранятся в контейнере [RoadEventRouteAttribute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventRouteAttribute-class.html), откуда элемент можно получить по позиции на маршруте.
 
   Например, чтобы получить следующее ближайшее дорожное событие на маршруте:
 
@@ -480,7 +480,7 @@ navigationManager.alternativeRoutesProviderSettings.alternativeRoutesEnabled = f
   });
   ```
 
-* Текущее состояние навигатора. Вы можете получать его через подписку на канал [stateChannel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Model/stateChannel.html) или отдельно ([state](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Model/state.html)):
+* Текущее состояние навигатора. Вы можете получать его через подписку на канал [stateChannel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Model/stateChannel.html) или отдельно ([state](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Model/state.html)):
 
   ```dart
   // Получить состояние навигатора вне канала
@@ -509,23 +509,23 @@ navigationManager.alternativeRoutesProviderSettings.alternativeRoutesEnabled = f
 
 Вы можете настроить звуковые оповещения в навигаторе:
 
-* Установить уровень громкости через параметр `volume` класса [AudioSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/AudioSettings-class.html). Передаётся в метод [getAudioSettings()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/getAudioSettings.html):
+* Установить уровень громкости через параметр `volume` класса [AudioSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/AudioSettings-class.html). Передаётся в метод [getAudioSettings()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/getAudioSettings.html):
 
    ```dart
    final audioSettings = getAudioSettings(sdkContext);
    audioSettings.volume = 10; // Значение от 0 до 100
    ```
 
-* Отключить звук через параметр `mute` класса [AudioSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/AudioSettings-class.html). Передаётся в метод [getAudioSettings()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/getAudioSettings.html):
+* Отключить звук через параметр `mute` класса [AudioSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/AudioSettings-class.html). Передаётся в метод [getAudioSettings()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/getAudioSettings.html):
 
    ```dart
    final audioSettings = getAudioSettings(sdkContext);
    audioSettings.mute = true; // Звук отключен
    ```
 
-* Указать категории звуковых оповещений через параметр `enabledSoundCategories` класса [SoundNotificationSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SoundNotificationSettings-class.html). Передаётся в свойстве `soundNotificationSettings` объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html).
+* Указать категории звуковых оповещений через параметр `enabledSoundCategories` класса [SoundNotificationSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SoundNotificationSettings-class.html). Передаётся в свойстве `soundNotificationSettings` объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html).
 
-   Примеры категорий событий: дорожные работы (`roadWorks`), платные дороги (`tolls`), препятствия (`obstacles`) и другие (см. полный список в [SoundCategory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SoundCategory.html)).
+   Примеры категорий событий: дорожные работы (`roadWorks`), платные дороги (`tolls`), препятствия (`obstacles`) и другие (см. полный список в [SoundCategory](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SoundCategory.html)).
 
    По умолчанию все категории оповещений включены. Чтобы включить оповещения только для определённых событий, укажите их:
 
@@ -545,7 +545,7 @@ navigationManager.alternativeRoutesProviderSettings.alternativeRoutesEnabled = f
    navigationManager.soundNotificationSettings = soundSettings;
    ```
 
-* По умолчанию язык озвучки навигатора зависит от [языка приложения](/flutter/sdk/start#application-language). Вы можете установить язык звуковых оповещений только для навигатора. Выберите голосовой пакет навигатора [Voice](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Voice-class.html) с нужным языком, установите его и передайте объект [NavigationVoice](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationVoice-class.html) в класс [VoiceSelector](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/VoiceSelector-class.html). Передаётся в свойстве `voiceSelector` объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/NavigationManager-class.html).
+* По умолчанию язык озвучки навигатора зависит от [языка приложения](/flutter/sdk/start#application-language). Вы можете установить язык звуковых оповещений только для навигатора. Выберите голосовой пакет навигатора [Voice](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Voice-class.html) с нужным языком, установите его и передайте объект [NavigationVoice](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationVoice-class.html) в класс [VoiceSelector](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/VoiceSelector-class.html). Передаётся в свойстве `voiceSelector` объекта [NavigationManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/NavigationManager-class.html).
 
    Пример установки звуковых оповещений на английском языке:
 

@@ -16,10 +16,10 @@ sidebar: fluttersdk
 
 Для работы с маршрутом вам понадобится два объекта:
 
-* [TrafficRouter](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRouter-class.html) для создания или загрузки маршрута;
-* источник данных [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteMapObjectSource-class.html) для отображения маршрута на карте.
+* [TrafficRouter](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRouter-class.html) для создания или загрузки маршрута;
+* источник данных [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteMapObjectSource-class.html) для отображения маршрута на карте.
 
-1. Чтобы создать новый маршрут, вызовите метод [findRoute()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRouter/findRoute.html), передав координаты точек в виде объектов [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchPoint-class.html). Дополнительно вы можете указать параметры маршрута ([RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html)) и список промежуточных точек маршрута (список [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchPoint-class.html)).
+1. Чтобы создать новый маршрут, вызовите метод [findRoute()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRouter/findRoute.html), передав координаты точек в виде объектов [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchPoint-class.html). Дополнительно вы можете указать параметры маршрута ([RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html)) и список промежуточных точек маршрута (список [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchPoint-class.html)).
 
     ```dart
     import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -32,9 +32,9 @@ sidebar: fluttersdk
     final routesFuture = trafficRouter.findRoute(startPoint, finishPoint, routeSearchOptions);
     ```
 
-    Вызов `findRoute()` вернёт отложенный результат со списком объектов [TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRoute-class.html).
+    Вызов `findRoute()` вернёт отложенный результат со списком объектов [TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRoute-class.html).
 
-2. Чтобы отобразить найденный маршрут на карте, создайте объекты [RouteMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteMapObject-class.html) на основе полученных объектов `TrafficRoute` и добавьте их в источник данных [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteMapObjectSource-class.html).
+2. Чтобы отобразить найденный маршрут на карте, создайте объекты [RouteMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteMapObject-class.html) на основе полученных объектов `TrafficRoute` и добавьте их в источник данных [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteMapObjectSource-class.html).
 
     ```dart
     import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -54,7 +54,7 @@ sidebar: fluttersdk
     });
     ```
 
-Вместо пары [TrafficRouter](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRouter-class.html) и [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteMapObjectSource-class.html) для построения маршрута можно использовать [RouteEditor](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteEditor-class.html) и [RouteEditorSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteEditorSource-class.html). В таком случае не нужно обрабатывать список [TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRoute-class.html), достаточно передать координаты маршрута в виде объекта [RouteEditorRouteParams](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteEditorRouteParams-class.html) в метод [setRouteParams()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteEditor/setRouteParams.html), и маршрут отобразится автоматически.
+Вместо пары [TrafficRouter](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRouter-class.html) и [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteMapObjectSource-class.html) для построения маршрута можно использовать [RouteEditor](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteEditor-class.html) и [RouteEditorSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteEditorSource-class.html). В таком случае не нужно обрабатывать список [TrafficRoute](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRoute-class.html), достаточно передать координаты маршрута в виде объекта [RouteEditorRouteParams](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteEditorRouteParams-class.html) в метод [setRouteParams()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteEditor/setRouteParams.html), и маршрут отобразится автоматически.
 
 ```dart
 final routeEditor = sdk.RouteEditor(sdkContext);
@@ -72,13 +72,13 @@ routeEditor.setRouteParams(
 
 ## Точки маршрута {#getting-route-points}
 
-Для построения маршрута необходимо получить точки типа [GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html), которые далее используются для создания [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchPoint-class.html). Существует множество способов это сделать, ниже описан один из них.
+Для построения маршрута необходимо получить точки типа [GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html), которые далее используются для создания [RouteSearchPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchPoint-class.html). Существует множество способов это сделать, ниже описан один из них.
 
 ### Получение координат объекта в месте нажатия на карту {#getting-coordinates-on-tap}
 
 <img src="/img/mobile-sdk/device-2022-08-22-122901.gif"  />
 
-Вы можете получить координаты объекта (здания, дороги), который находится в месте клика. Используйте метод [getRenderedObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/getRenderedObjects.html). В нём нужно получить объект класса [DgisMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisMapObject-class.html), который имеет поле `id`. Этот идентификатор является стабильным числовым идентификатором объекта справочника, с помощью которого можно выполнить поисковый запрос и получить информацию об объекте, в том числе географические координаты его центра.
+Вы можете получить координаты объекта (здания, дороги), который находится в месте клика. Используйте метод [getRenderedObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/getRenderedObjects.html). В нём нужно получить объект класса [DgisMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisMapObject-class.html), который имеет поле `id`. Этот идентификатор является стабильным числовым идентификатором объекта справочника, с помощью которого можно выполнить поисковый запрос и получить информацию об объекте, в том числе географические координаты его центра.
 
 <Tabs>
 <TabItem value="sdk-14" label="Для версии SDK 14.0.0 и выше" default>
@@ -153,7 +153,7 @@ map.getRenderedObjects(sdk.ScreenPoint()).then((List<sdk.RenderedObjectInfo> inf
 
 ### Для автомобилей {#car-routing}
 
-Чтобы построить маршрут для легкового автомобиля, укажите свойство `car` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [CarRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CarRouteSearchOptions-class.html):
+Чтобы построить маршрут для легкового автомобиля, укажите свойство `car` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [CarRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CarRouteSearchOptions-class.html):
 
 * `avoidTollRoads`: избегать ли платных дорог (по умолчанию `false`).
 * `avoidUnpavedRoads`: избегать ли грунтовых дорог (по умолчанию `false`).
@@ -181,9 +181,9 @@ final routeSearchOptions = sdk.RouteSearchOptions.car(carOptions);
 
 ### Для такси {#taxi-routing}
 
-Чтобы построить маршрут для такси, укажите свойство `taxi` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html).
+Чтобы построить маршрут для такси, укажите свойство `taxi` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html).
 
-Дополнительно вы можете настроить параметры построения маршрута [TaxiRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TaxiRouteSearchOptions-class.html). Для поиска маршрута для такси нужно сначала задать [параметры поиска обычных автомобильных маршрутов](#car-routing), а затем переиспользовать их в параметре `car`:
+Дополнительно вы можете настроить параметры построения маршрута [TaxiRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TaxiRouteSearchOptions-class.html). Для поиска маршрута для такси нужно сначала задать [параметры поиска обычных автомобильных маршрутов](#car-routing), а затем переиспользовать их в параметре `car`:
 
 ```dart
 import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -199,7 +199,7 @@ final routeSearchOptions = sdk.RouteSearchOptions.taxi(taxiOptions);
 
 ### Для грузового транспорта {#truck-routing}
 
-Чтобы построить маршрут для грузового транспорта, укажите свойство `truck` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [TruckRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TruckRouteSearchOptions-class.html):
+Чтобы построить маршрут для грузового транспорта, укажите свойство `truck` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [TruckRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TruckRouteSearchOptions-class.html):
 
 * `car`: базовые параметры поиска любых автомобильных маршрутов: см. [параметры поиска маршрута для автомобилей](#car-routing).
 * `truckLength`: длина грузовика в миллиметрах.
@@ -210,7 +210,7 @@ final routeSearchOptions = sdk.RouteSearchOptions.taxi(taxiOptions);
 * `axleLoad`: нагрузка на ось в килограммах.
 * `dangerousCargo`: перевозится ли опасный груз (по умолчанию `false`).
 * `explosiveCargo`: перевозятся ли взрывчатые вещества в грузе (по умолчанию `false`).
-* `passIds`: список идентификаторов пропусков, которые разрешают движение грузового транспорта в пропускных зонах ([TruckPassZonePassId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TruckPassZonePassId-class.html)).
+* `passIds`: список идентификаторов пропусков, которые разрешают движение грузового транспорта в пропускных зонах ([TruckPassZonePassId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TruckPassZonePassId-class.html)).
 * `fallbackOnCar`: переключаться ли на поиск маршрута для легкового автомобиля, если по заданным параметрам невозможно найти грузовой маршрут (по умолчанию `false`).
 
 ```dart
@@ -243,11 +243,11 @@ final routeSearchOptions = sdk.RouteSearchOptions.truck(truckOptions);
 
 ### Для общественного транспорта {#public-transport-routing}
 
-Чтобы построить маршрут для проезда на общественном транспорте, укажите свойство `publicTransport` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [PublicTransportRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PublicTransportRouteSearchOptions-class.html):
+Чтобы построить маршрут для проезда на общественном транспорте, укажите свойство `publicTransport` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [PublicTransportRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PublicTransportRouteSearchOptions-class.html):
 
 * `startTime`: время старта маршрута в UTC. Если не указано, используется текущее время.
 * `useSchedule`: учитывать ли расписание движения общественного транспорта.
-* `transportTypes`: список типов общественного транспорта, которые могут быть использованы для проезда по маршруту. Если список пустой, маршрут будет строиться для всех поддерживаемых типов транспорта. Полный список типов см. в [PublicTransportType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PublicTransportType.html).
+* `transportTypes`: список типов общественного транспорта, которые могут быть использованы для проезда по маршруту. Если список пустой, маршрут будет строиться для всех поддерживаемых типов транспорта. Полный список типов см. в [PublicTransportType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PublicTransportType.html).
 
 ```dart
 import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -271,7 +271,7 @@ final routeSearchOptions = sdk.RouteSearchOptions.publicTransport(publicTranspor
 
 ### Для велосипедов {#bicycle-routing}
 
-Чтобы построить маршрут для велосипеда, укажите свойство `bicycle` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [BicycleRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BicycleRouteSearchOptions/BicycleRouteSearchOptions.html):
+Чтобы построить маршрут для велосипеда, укажите свойство `bicycle` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [BicycleRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BicycleRouteSearchOptions/BicycleRouteSearchOptions.html):
 
 * `avoidCarRoads`: избегать ли автомобильных дорог (по умолчанию `false`).
 * `avoidStairways`: избегать ли лестниц (по умолчанию `false`).
@@ -295,7 +295,7 @@ final routeSearchOptions = sdk.RouteSearchOptions.bicycle(bicycleOptions);
 
 ### Для самокатов {#scooter-routing}
 
-Чтобы построить маршрут для самоката, укажите свойство `scooter` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [ScooterRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ScooterRouteSearchOptions-class.html):
+Чтобы построить маршрут для самоката, укажите свойство `scooter` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [ScooterRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ScooterRouteSearchOptions-class.html):
 
 * `avoidCarRoads`: избегать ли автомобильных дорог (по умолчанию `true`).
 * `avoidStairways`: избегать ли лестниц (по умолчанию `true`).
@@ -335,7 +335,7 @@ final finishPoint = sdk.RouteSearchPoint(
 
 Подробнее о ведении по маршруту внутри зданий см. в разделе [Навигация](/flutter/sdk/examples/navigation#indoor-navigation).
 
-Чтобы построить пешеходный маршрут, укажите свойство `pedestrian` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [PedestrianRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PedestrianRouteSearchOptions-class.html):
+Чтобы построить пешеходный маршрут, укажите свойство `pedestrian` в [RouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteSearchOptions-class.html). Дополнительно вы можете настроить параметры построения маршрута [PedestrianRouteSearchOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PedestrianRouteSearchOptions-class.html):
 
 * `avoidStairways`: избегать ли лестниц (по умолчанию `false`).
 * `avoidUnderpassesAndOverpasses`: избегать ли подземных и надземных переходов (по умолчанию `false`).
@@ -359,12 +359,12 @@ final routeSearchOptions = sdk.RouteSearchOptions.pedestrian(pedestrianOptions);
 
 ### Исключение областей {#excluded-areas}
 
-Чтобы исключить определённую область при построении маршрута, создайте объект [ExcludedArea](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ExcludedArea-class.html) со следующими параметрами:
+Чтобы исключить определённую область при построении маршрута, создайте объект [ExcludedArea](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ExcludedArea-class.html) со следующими параметрами:
 
-* `type`: геометрическая форма исключаемой области. Список возможных значений см. в [ExcludedAreaType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ExcludedAreaType.html).
-* `severity`: приоритет исключения области (насколько важно её избегать). Список возможных значений см. в [ExcludedAreaSeverity](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ExcludedAreaSeverity.html).
+* `type`: геометрическая форма исключаемой области. Список возможных значений см. в [ExcludedAreaType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ExcludedAreaType.html).
+* `severity`: приоритет исключения области (насколько важно её избегать). Список возможных значений см. в [ExcludedAreaSeverity](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ExcludedAreaSeverity.html).
 * `extent`: размер исключаемой области (не более 25 км).
-* `points`: координаты точек исключаемой области типа [GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html) (не более 500).
+* `points`: координаты точек исключаемой области типа [GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html) (не более 500).
 
 Пример исключаемой области в форме многоугольника:
 
@@ -392,7 +392,7 @@ final polygonExcludedArea = sdk.ExcludedArea(
 Вы можете предварительно создать маршрут с помощью [Routing API](/api/navigation/routing/overview) и загрузить его для использования в мобильном SDK. Сохранённый маршрут доступен для использования в течение 24 часов. Маршруты для общественного транспорта недоступны для сохранения.
 
 1. Создайте маршрут с помощью Routing API, сохраните его и скопируйте идентификатор маршрута: см. [Сохранение маршрута](/api/navigation/routing/examples/special#save-route).
-2. Вызовите метод [fetchSharedRoute()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficRouter/fetchSharedRoute.html) и передайте идентификатор сохранённого маршрута.
+2. Вызовите метод [fetchSharedRoute()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficRouter/fetchSharedRoute.html) и передайте идентификатор сохранённого маршрута.
 
    ```dart
    import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;
@@ -403,9 +403,9 @@ final polygonExcludedArea = sdk.ExcludedArea(
    final sdk.SharedRouteData sharedRouteData = await trafficRouter.fetchSharedRoute(routeId).value;
    ```
 
-   Вызов вернёт отложенный результат с объектом [SharedRouteData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SharedRouteData-class.html), который содержит набор маршрутов (`List<TrafficRoute>`), точки маршрута и параметры поиска.
+   Вызов вернёт отложенный результат с объектом [SharedRouteData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SharedRouteData-class.html), который содержит набор маршрутов (`List<TrafficRoute>`), точки маршрута и параметры поиска.
 
-3. Чтобы отобразить маршрут на карте, создайте объекты [RouteMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteMapObject-class.html) на основе полученных объектов `TrafficRoute` и добавьте их в источник данных [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RouteMapObjectSource-class.html).
+3. Чтобы отобразить маршрут на карте, создайте объекты [RouteMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteMapObject-class.html) на основе полученных объектов `TrafficRoute` и добавьте их в источник данных [RouteMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RouteMapObjectSource-class.html).
 
    ```dart
    import 'package:dgis_mobile_sdk_full/dgis.dart' as sdk;

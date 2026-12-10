@@ -5,7 +5,7 @@ sidebar: fluttersdk
 
 ## Создание карты {#creating-map}
 
-Чтобы создать карту, добавьте [MapWidget](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapWidget-class.html) в ваше дерево:
+Чтобы создать карту, добавьте [MapWidget](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapWidget-class.html) в ваше дерево:
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -30,7 +30,7 @@ class SimpleMapScreen extends StatelessWidget {
 }
 ```
 
-Основным объектом для управления картой является [MapWidgetController](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapWidgetController-class.html). Внутри `MapWidget` он будет приватным, поэтому для получения доступа к нему рекомендуется создать его вручную и передать в `MapWidget` параметром:
+Основным объектом для управления картой является [MapWidgetController](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapWidgetController-class.html). Внутри `MapWidget` он будет приватным, поэтому для получения доступа к нему рекомендуется создать его вручную и передать в `MapWidget` параметром:
 
 ```dart
 class SimpleMapScreen extends StatelessWidget {
@@ -55,7 +55,7 @@ class SimpleMapScreen extends StatelessWidget {
 }
 ```
 
-Объект карты ([Map](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map-class.html)) можно получить, вызвав метод [getMapAsync()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapWidgetController/getMapAsync.html). Этот метод работает асинхронно, поэтому его безопасно вызывать в любой момент жизненного цикла, начиная с `initState()`.
+Объект карты ([Map](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map-class.html)) можно получить, вызвав метод [getMapAsync()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapWidgetController/getMapAsync.html). Этот метод работает асинхронно, поэтому его безопасно вызывать в любой момент жизненного цикла, начиная с `initState()`.
 
 Другие действия с картой можно выполнить внутри метода `getMapAsync()`, т. к. это первый момент, когда карта становится доступна. Все операции с картой, которые описаны в этом разделе далее, подразумевают, что карта уже проинициализирована, а все вызовы происходят внутри метода.
 
@@ -89,17 +89,17 @@ final sdk.MyLocationMapObjectSource locationSource = sdk.MyLocationMapObjectSour
 map?.addSource(locationSource);
 ```
 
-Чтобы удалить созданный источник данных и все связанные с ним объекты, нужно вызвать метод карты [removeSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/removeSource.html):
+Чтобы удалить созданный источник данных и все связанные с ним объекты, нужно вызвать метод карты [removeSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/removeSource.html):
 
 ```dart
 map?.removeSource(locationSource);
 ```
 
-Список активных источников данных можно получить, используя свойство [map.sources](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/sources.html).
+Список активных источников данных можно получить, используя свойство [map.sources](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/sources.html).
 
 #### Источник данных о 3D-рельефе {#relief-data-source}
 
-Источник данных о 3D-рельефе создаётся с помощью метода [DgisSource.createReliefDgisSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisSource/createReliefDgisSource.html). Данные 2ГИС о рельефе доступны в следующих регионах:
+Источник данных о 3D-рельефе создаётся с помощью метода [DgisSource.createReliefDgisSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisSource/createReliefDgisSource.html). Данные 2ГИС о рельефе доступны в следующих регионах:
 
 * г. Горно-Алтайск,
 * г. Сочи,
@@ -140,7 +140,7 @@ map?.removeSource(locationSource);
    7. Настройте другие параметры стиля в соответствующих вкладках.
    8. [Экспортируйте и подключите стиль](/maps/styles/connect#flutter-sdk).
 
-3. Создайте объект [RasterUrlTemplate](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RasterUrlTemplate-class.html) и передайте в него URL-адрес источника растровых тайлов в виде объекта [DefaultRasterUrlTemplate](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DefaultRasterUrlTemplate-class.html) или [WmsRasterUrlTemplate](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/WmsRasterUrlTemplate-class.html) (для стандарта WMS). Пример подключения Raster Tiles API:
+3. Создайте объект [RasterUrlTemplate](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RasterUrlTemplate-class.html) и передайте в него URL-адрес источника растровых тайлов в виде объекта [DefaultRasterUrlTemplate](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DefaultRasterUrlTemplate-class.html) или [WmsRasterUrlTemplate](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/WmsRasterUrlTemplate-class.html) (для стандарта WMS). Пример подключения Raster Tiles API:
 
     ```dart
     final sourceTemplate = RasterUrlTemplate.defaultSource(
@@ -148,7 +148,7 @@ map?.removeSource(locationSource);
     );
     ```
 
-4. Создайте источник данных с помощью [RasterTileSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RasterTileSource-class.html), укажите идентификатор созданного слоя в параметре `sublayerName` и созданный объект `RasterUrlTemplate` в параметре `sourceTemplate`:
+4. Создайте источник данных с помощью [RasterTileSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RasterTileSource-class.html), укажите идентификатор созданного слоя в параметре `sublayerName` и созданный объект `RasterUrlTemplate` в параметре `sourceTemplate`:
 
    ```dart
    final rasterSource = RasterTileSource(
@@ -170,7 +170,7 @@ map?.removeSource(locationSource);
 
 1. Выполните [подготовительные шаги](/flutter/sdk/start#offline-mode), чтобы карта могла работать с предзагруженными данными.
 
-2. Добавьте источник данных для карты. Для этого в функции [createDgisSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisSource/createDgisSource.html) установите параметру `workingMode` одно из следующих значений:
+2. Добавьте источник данных для карты. Для этого в функции [createDgisSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisSource/createDgisSource.html) установите параметру `workingMode` одно из следующих значений:
 
    * `OFFLINE` — чтобы всегда использовать только предварительно загруженные данные.
    * `HYBRID_ONLINE_FIRST` — чтобы преимущественно использовать онлайн-данные с серверов <Brand />. Предзагруженные данные используются, только когда они совпадают с онлайн-данными или когда данные с серверов получить невозможно.
@@ -183,7 +183,7 @@ map?.removeSource(locationSource);
    );
    ```
 
-3. При создании карты укажите созданный источник в [MapOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapOptions-class.html):
+3. При создании карты укажите созданный источник в [MapOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapOptions-class.html):
 
    ```dart
    final  mapOptions = sdk.MapOptions(sources: [dgisSource]);
@@ -198,7 +198,7 @@ map?.removeSource(locationSource);
 
 ## Добавление объектов {#add-objects}
 
-Для добавления динамических объектов на карту (маркеров, линий, кругов, многоугольников) нужно создать менеджер объектов ([MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager-class.html)), указав объект карты. При удалении менеджера объектов удаляются все связанные с ним объекты на карте, поэтому его нужно сохранить в activity.
+Для добавления динамических объектов на карту (маркеров, линий, кругов, многоугольников) нужно создать менеджер объектов ([MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager-class.html)), указав объект карты. При удалении менеджера объектов удаляются все связанные с ним объекты на карте, поэтому его нужно сохранить в activity.
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -206,19 +206,19 @@ import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
 final sdk.MapObjectManager mapObjectManager = sdk.MapObjectManager(map)
 ```
 
-Для добавления объектов используются методы [addObject()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager/addObject.html) и [addObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager/addObjects.html). Для каждого динамического объекта можно указать поле `userData`, которое будет хранить произвольные данные, связанные с объектом. Настройки объектов можно менять после их создания.
+Для добавления объектов используются методы [addObject()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager/addObject.html) и [addObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager/addObjects.html). Для каждого динамического объекта можно указать поле `userData`, которое будет хранить произвольные данные, связанные с объектом. Настройки объектов можно менять после их создания.
 
-Для удаления объектов используются методы [removeObject()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager/removeObject.html) и [removeObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager/removeObjects.html). Чтобы удалить все объекты, можно использовать метод `removeAll()`.
+Для удаления объектов используются методы [removeObject()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager/removeObject.html) и [removeObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager/removeObjects.html). Чтобы удалить все объекты, можно использовать метод `removeAll()`.
 
 :::note[Сохранение объектов на карте]
 
-[MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager-class.html) — это контейнер объектов. Пока объекты нужны на карте, `MapObjectManager` необходимо сохранять на уровне класса.
+[MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager-class.html) — это контейнер объектов. Пока объекты нужны на карте, `MapObjectManager` необходимо сохранять на уровне класса.
 
 :::
 
 ### Маркер
 
-Чтобы добавить маркер на карту, нужно создать объект [Marker](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Marker-class.html), указав нужные настройки в [MarkerOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MarkerOptions-class.html), и передать его в вызов `addObject()` менеджера объектов.
+Чтобы добавить маркер на карту, нужно создать объект [Marker](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Marker-class.html), указав нужные настройки в [MarkerOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MarkerOptions-class.html), и передать его в вызов `addObject()` менеджера объектов.
 
 Единственный обязательный параметр — координаты маркера (`position`).
 
@@ -236,14 +236,14 @@ final sdk.Marker marker = sdk.Marker(
     mapObjectManager.addObject(marker);
 ```
 
-Чтобы создать иконку маркера, нужно указать объект [Image](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Image-class.html) в качестве параметра `icon`. Создать `Image` можно с помощью следующих функций:
+Чтобы создать иконку маркера, нужно указать объект [Image](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Image-class.html) в качестве параметра `icon`. Создать `Image` можно с помощью следующих функций:
 
-* [loadLottieFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ImageLoader/loadLottieFromAsset.html)
-* [loadLottieFromFile()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ImageLoader/loadLottieFromFile.html)
-* [loadPngFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ImageLoader/loadPngFromAsset.html)
-* [loadPngFromFile()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ImageLoader/loadPngFromFile.html)
-* [loadSVGFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ImageLoader/loadSVGFromAsset.html)
-* [loadSVGFromFile()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ImageLoader/loadSVGFromFile.html)
+* [loadLottieFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ImageLoader/loadLottieFromAsset.html)
+* [loadLottieFromFile()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ImageLoader/loadLottieFromFile.html)
+* [loadPngFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ImageLoader/loadPngFromAsset.html)
+* [loadPngFromFile()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ImageLoader/loadPngFromFile.html)
+* [loadSVGFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ImageLoader/loadSVGFromAsset.html)
+* [loadSVGFromFile()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ImageLoader/loadSVGFromFile.html)
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -262,7 +262,7 @@ final marker = sdk.Marker(
 );
 ```
 
-Чтобы изменить настройки уже созданного маркера, установите новые значения для параметров объекта `Marker`: cм. полный список доступных параметров в описании [Marker](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Marker-class.html).
+Чтобы изменить настройки уже созданного маркера, установите новые значения для параметров объекта `Marker`: cм. полный список доступных параметров в описании [Marker](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Marker-class.html).
 
 ```dart
 // Изменить позицию маркера
@@ -302,7 +302,7 @@ marker.animatedAppearance = true;
 
 ### Линия {#polyline}
 
-Чтобы нарисовать на карте линию (полилинию), создайте объект [Polyline](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Polyline-class.html), укажите настройки линии в [PolylineOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PolylineOptions-class.html) и передайте объект в метод `addObject()` менеджера объектов.
+Чтобы нарисовать на карте линию (полилинию), создайте объект [Polyline](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Polyline-class.html), укажите настройки линии в [PolylineOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PolylineOptions-class.html) и передайте объект в метод `addObject()` менеджера объектов.
 
 Вы можете указать координаты вершин линии и настроить её ширину, цвет и другие параметры.
 
@@ -328,7 +328,7 @@ final sdk.Polyline polyline = sdk.Polyline(
 mapObjectManager.addObject(polyline);
 ```
 
-Чтобы изменить настройки созданной линии, установите новые значения для параметров объекта `Polyline`: см. полный список доступных параметров в описании [Polyline](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Polyline-class.html).
+Чтобы изменить настройки созданной линии, установите новые значения для параметров объекта `Polyline`: см. полный список доступных параметров в описании [Polyline](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Polyline-class.html).
 
 ```dart
 // Изменить координаты вершин линии
@@ -354,7 +354,7 @@ polyline.dashedPolylineOptions = const sdk.DashedPolylineOptions(
 );
 ```
 
-Чтобы сделать линию градиентной, укажите параметры градиента в свойстве [GradientPolylineOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Polyline/gradientPolylineOptions.html) объекта `Polyline`.
+Чтобы сделать линию градиентной, укажите параметры градиента в свойстве [GradientPolylineOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Polyline/gradientPolylineOptions.html) объекта `Polyline`.
 
 Например, линия из трёх точек образует два сегмента. Чтобы окрасить первый сегмент в красный цвет, а второй — в зелёный, создайте палитру из трёх цветов (красный, жёлтый и зелёный) и укажите индексы этих цветов для каждого сегмента линии (0 — для красного цвета, 2 — для зелёного). Количество индексов должно быть равно количеству сегментов (количество точек минус 1). Переход между сегментами будет плавным градиентом через жёлтый цвет, так как он находится между красным и зелёным в палитре.
 
@@ -385,7 +385,7 @@ polyline.gradientPolylineOptions = sdk.GradientPolylineOptions(
 
 ### Многоугольник
 
-Чтобы нарисовать на карте многоугольник, нужно создать объект [Polygon](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Polygon-class.html), указав нужные настройки в [PolygonOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/PolygonOptions-class.html), и передать его в вызов `addObject()` менеджера объектов.
+Чтобы нарисовать на карте многоугольник, нужно создать объект [Polygon](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Polygon-class.html), указав нужные настройки в [PolygonOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/PolygonOptions-class.html), и передать его в вызов `addObject()` менеджера объектов.
 
 Координаты для многоугольника указываются в виде двумерного списка. Первый вложенный список должен содержать координаты основных вершин многоугольника. Остальные вложенные списки не обязательны и могут быть заданы для того, чтобы создать вырез внутри многоугольника (один дополнительный список — один вырез в виде многоугольника).
 
@@ -410,7 +410,7 @@ final sdk.Polygon polygon = sdk.Polygon(
 mapObjectManager.addObject(polygon);
 ```
 
-Чтобы изменить настройки уже созданного многоугольника, установите новые значения для параметров объекта `Polygon`: cм. полный список доступных параметров в описании [Polygon](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Polygon-class.html).
+Чтобы изменить настройки уже созданного многоугольника, установите новые значения для параметров объекта `Polygon`: cм. полный список доступных параметров в описании [Polygon](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Polygon-class.html).
 
 ```dart
 // Изменить вершины многоугольника
@@ -428,7 +428,7 @@ polygon.strokeColor = sdk.Color(Colors.black.value);
 
 ### Окружность
 
-Чтобы нарисовать на карте окружность, создайте объект [Circle](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Circle-class.html), указав нужные настройки в [CircleOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CircleOptions-class.html), и передайте его в метод `addObject()` менеджера объектов:
+Чтобы нарисовать на карте окружность, создайте объект [Circle](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Circle-class.html), указав нужные настройки в [CircleOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CircleOptions-class.html), и передайте его в метод `addObject()` менеджера объектов:
 
 ```dart
 // Настройки окружности
@@ -443,7 +443,7 @@ final circle = sdk.Circle(
 mapObjectManager.addObject(circle);
 ```
 
-Чтобы изменить настройки уже созданной окружности, установите новые значения для параметров объекта `Circle`: cм. полный список доступных параметров в описании [Circle](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Circle-class.html).
+Чтобы изменить настройки уже созданной окружности, установите новые значения для параметров объекта `Circle`: cм. полный список доступных параметров в описании [Circle](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Circle-class.html).
 
 ```dart
 // Изменить центр окружности
@@ -497,13 +497,13 @@ circle.strokeColor = sdk.Color(Colors.black.value);
 
 Чтобы добавить на карту 3D-модель:
 
-1. Преобразуйте модель в объект [ModelData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelData-class.html), который будет использоваться в SDK, с помощью метода [ModelLoader.loadFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelLoader/loadFromAsset.html):
+1. Преобразуйте модель в объект [ModelData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelData-class.html), который будет использоваться в SDK, с помощью метода [ModelLoader.loadFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelLoader/loadFromAsset.html):
 
     ```dart
     final modelData = await sdk.ModelLoader(sdkContext).loadFromAsset('assets/models/model.glb'); // инициализация ModelData из файла модели
     ```
 
-1. Создайте объект [ModelSize](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelSize-class.html) и укажите размер модели одним из способов:
+1. Создайте объект [ModelSize](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelSize-class.html) и укажите размер модели одним из способов:
 
     - Чтобы задать постоянный размер модели, который не будет изменяться при изменении масштаба карты, используйте метод `logicalPixel()` и укажите размер в логических пикселях:
 
@@ -511,13 +511,13 @@ circle.strokeColor = sdk.Color(Colors.black.value);
       final size = sdk.ModelSize.logicalPixel(const sdk.LogicalPixel(256));
       ```
 
-    - Чтобы задать размер, который будет зависеть от масштаба карты (при отдалении модель будет становиться меньше и наоборот), используйте метод `scale()` и укажите коэффициент масштабирования модели [ModelScale](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelScale-class.html):
+    - Чтобы задать размер, который будет зависеть от масштаба карты (при отдалении модель будет становиться меньше и наоборот), используйте метод `scale()` и укажите коэффициент масштабирования модели [ModelScale](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelScale-class.html):
 
       ```dart
       final size = sdk.ModelSize.scale(const sdk.ModelScale(0.5));
       ```
 
-1. Создайте объект [ModelMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelMapObject-class.html), указав нужные настройки в [ModelMapObjectOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelMapObjectOptions-class.html), и передайте его в метод `addObject()` менеджера объектов:
+1. Создайте объект [ModelMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelMapObject-class.html), указав нужные настройки в [ModelMapObjectOptions](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelMapObjectOptions-class.html), и передайте его в метод `addObject()` менеджера объектов:
 
     ```dart
     // Настроить параметры 3D-модели
@@ -539,7 +539,7 @@ circle.strokeColor = sdk.Color(Colors.black.value);
     mapObjectManager.addObject(model);
     ```
 
-Чтобы изменить настройки уже добавленной модели, установите новые значения для параметров объекта `ModelMapObject`: cм. полный список доступных параметров в описании [ModelMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelMapObject-class.html).
+Чтобы изменить настройки уже добавленной модели, установите новые значения для параметров объекта `ModelMapObject`: cм. полный список доступных параметров в описании [ModelMapObject](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelMapObject-class.html).
 
 ```dart
 // Изменить координаты центра 3D-модели
@@ -566,7 +566,7 @@ model.animationSettings = sdk.AnimationSettings();
 
 ### Добавление нескольких объектов {#add-multiple-objects}
 
-Если на карту необходимо добавить коллекцию объектов, то добавление через метод `addObject` в цикле по всей коллекции приведет к потере производительности. Для добавления коллекции объектов нужно сначала подготовить всю коллекцию и добавить её через метод [addObjects](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager/addObjects.html):
+Если на карту необходимо добавить коллекцию объектов, то добавление через метод `addObject` в цикле по всей коллекции приведет к потере производительности. Для добавления коллекции объектов нужно сначала подготовить всю коллекцию и добавить её через метод [addObjects](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager/addObjects.html):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -587,13 +587,13 @@ mapObjectManager.addObjects(markers)
 
 Кластеризация — это визуальная группировка близко расположенных друг к другу объектов (маркеров) в один кластер при уменьшении масштаба карты. Группировка происходит постепенно: чем меньше масштаб карты, тем меньше кластеров. Кластер отображается как маркер с цифрой, соответствующей количеству объектов в кластере.
 
-Чтобы добавить на карту маркеры в режиме кластеризации, создайте менеджер объектов ([MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager-class.html)) с помощью метода [MapObjectManager.withClustering()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager/withClustering.html) и укажите следующие свойства:
+Чтобы добавить на карту маркеры в режиме кластеризации, создайте менеджер объектов ([MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager-class.html)) с помощью метода [MapObjectManager.withClustering()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager/withClustering.html) и укажите следующие свойства:
 
 * Экземпляр карты (`map`).
 * Минимальное расстояние между маркерами в логических пикселях на уровнях масштабирования, при которых работает кластеризация (`logicalPixel`).
 * Уровень масштабирования, при котором и выше видны только отдельные маркеры, без кластеров (`maxZoom`).
 * Уровень масштабирования, при котором и ниже перестают формироваться новые кластеры (`minZoom`).
-* Пользовательскую реализацию протокола [SimpleClusterRenderer](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/SimpleClusterRenderer-class.html), который используется для кастомизации кластеров в [MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager-class.html).
+* Пользовательскую реализацию протокола [SimpleClusterRenderer](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/SimpleClusterRenderer-class.html), который используется для кастомизации кластеров в [MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager-class.html).
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -647,7 +647,7 @@ mapObjectManager = sdk.MapObjectManager.withClustering(
 
 Генерализация — это визуальная группировка близко расположенных друг к другу объектов (маркеров) так, что при уменьшении масштаба карты вместо нескольких маркеров отображается один «ключевой». Группировка происходит постепенно: чем меньше масштаб карты, тем меньше групп.
 
-Чтобы добавить на карту маркеры в режиме генерализации, создайте менеджер объектов ([MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager-class.html)) с помощью метода [MapObjectManager.withGeneralization()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapObjectManager/withGeneralization.html) и укажите следующие свойства:
+Чтобы добавить на карту маркеры в режиме генерализации, создайте менеджер объектов ([MapObjectManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager-class.html)) с помощью метода [MapObjectManager.withGeneralization()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapObjectManager/withGeneralization.html) и укажите следующие свойства:
 
 * Экземпляр карты (`map`).
 * Минимальное расстояние между маркерами в логических пикселях на уровнях масштабирования, при которых работает генерализация (`logicalPixel`).
@@ -676,13 +676,13 @@ mapObjectManager = sdk.MapObjectManager.withGeneralization(
 <Tabs>
 <TabItem value="api" label="Через API" default>
 
-1. Преобразуйте подготовленную 3D-модель в объект [ModelData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelData-class.html) с помощью метода [ModelLoader.loadFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/ModelLoader/loadFromAsset.html):
+1. Преобразуйте подготовленную 3D-модель в объект [ModelData](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelData-class.html) с помощью метода [ModelLoader.loadFromAsset()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/ModelLoader/loadFromAsset.html):
 
     ```dart
     final modelData = await sdk.ModelLoader(sdkContext).loadFromAsset('assets/models/model.glb');
     ```
 
-2. Добавьте на карту источник данных о геопозиции с помощью объекта [MyLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObjectSource-class.html) и установите тип маркера `model` в параметре `markerType`:
+2. Добавьте на карту источник данных о геопозиции с помощью объекта [MyLocationMapObjectSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObjectSource-class.html) и установите тип маркера `model` в параметре `markerType`:
 
     ```dart
     final locationSource = sdk.MyLocationMapObjectSource(
@@ -693,7 +693,7 @@ mapObjectManager = sdk.MapObjectManager.withGeneralization(
     map?.addSource(locationSource);
     ```
 
-3. Установите 3D-модель с помощью метода [setModelData()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MyLocationMapObject/setModelData.html):
+3. Установите 3D-модель с помощью метода [setModelData()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MyLocationMapObject/setModelData.html):
 
     ```dart
     locationSource.setModelData(modelData);
@@ -768,7 +768,7 @@ mapObjectManager = sdk.MapObjectManager.withGeneralization(
 
    8. [Экспортируйте и подключите стиль](/maps/styles/connect#flutter-sdk).
 
-2. Создайте динамический объект с помощью [GeometryMapObjectBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeometryMapObjectBuilder-class.html) и укажите идентификатор созданного слоя в методе `setObjectAttribute()`. Например, чтобы добавить объект в виде точки:
+2. Создайте динамический объект с помощью [GeometryMapObjectBuilder](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeometryMapObjectBuilder-class.html) и укажите идентификатор созданного слоя в методе `setObjectAttribute()`. Например, чтобы добавить объект в виде точки:
 
    ```dart
    final geometryObject = sdk.GeometryMapObjectBuilder()
@@ -811,9 +811,9 @@ mapObjectManager = sdk.MapObjectManager.withGeneralization(
 
 ### Выделение объектов по нажатию на карту {#highlight-on-tap}
 
-Получите информацию об объектах, попадающих в область нажатия, с помощью метода [getRenderedObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/getRenderedObjects.html), как в примере [Получение объектов по экранным координатам](#getting-objects-using-screen-coordinates).
+Получите информацию об объектах, попадающих в область нажатия, с помощью метода [getRenderedObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/getRenderedObjects.html), как в примере [Получение объектов по экранным координатам](#getting-objects-using-screen-coordinates).
 
-Чтобы выделить объекты, вызовите метод [setHighlighted()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisSource/setHighlighted.html), который получает на вход список идентификаторов справочника изменяемых объектов [DgisObjectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/DgisSource-class.html). Внутри метода `getRenderedObjects()` можно получить данные, необходимые для использования этого метода, например источник данных объектов и их идентификаторы:
+Чтобы выделить объекты, вызовите метод [setHighlighted()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisSource/setHighlighted.html), который получает на вход список идентификаторов справочника изменяемых объектов [DgisObjectId](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/DgisSource-class.html). Внутри метода `getRenderedObjects()` можно получить данные, необходимые для использования этого метода, например источник данных объектов и их идентификаторы:
 
 <Tabs>
 <TabItem value="sdk-14" label="Для версии SDK 14.0.0 и выше" default>
@@ -887,15 +887,15 @@ mapWidgetController
 
 ## Управление камерой {#controlling-the-camera}
 
-Для работы с камерой используется объект [Camera](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Camera-class.html), доступный через свойство `map.camera`.
+Для работы с камерой используется объект [Camera](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Camera-class.html), доступный через свойство `map.camera`.
 
 ### Перелёт
 
 Чтобы запустить анимацию перелёта камеры, нужно вызвать метод `move()` и указать параметры перелёта:
 
-* `position` — конечная позиция камеры (координаты и уровень приближения). Дополнительно можно указать наклон и поворот камеры ([CameraPosition](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition-class.html)).
+* `position` — конечная позиция камеры (координаты и уровень приближения). Дополнительно можно указать наклон и поворот камеры ([CameraPosition](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition-class.html)).
 * `time` — продолжительность перелёта в секундах (`Duration`).
-* `animationType` — тип анимации ([CameraAnimationType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraAnimationType.html)).
+* `animationType` — тип анимации ([CameraAnimationType](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraAnimationType.html)).
 
 Функция `move()` возвращает объект `Future`, который можно использовать, чтобы обработать событие завершения перелёта.
 
@@ -921,11 +921,11 @@ mapWidgetController.getMapAsync((map) {
 });
 ```
 
-Для более точного контроля над анимацией перелёта можно использовать контроллер перелёта, который будет определять позицию камеры в каждый конкретный момент времени. Для этого нужно реализовать интерфейс [CameraMoveController](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraMoveController-class.html) и передать созданный объект в метод `move()` вместо параметров перелёта.
+Для более точного контроля над анимацией перелёта можно использовать контроллер перелёта, который будет определять позицию камеры в каждый конкретный момент времени. Для этого нужно реализовать интерфейс [CameraMoveController](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraMoveController-class.html) и передать созданный объект в метод `move()` вместо параметров перелёта.
 
 ### Получение состояния камеры
 
-Текущее состояние камеры (находится ли камера в полёте) можно получить, используя свойство `state`. См. [CameraState](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraState.html) для списка возможных состояний камеры.
+Текущее состояние камеры (находится ли камера в полёте) можно получить, используя свойство `state`. См. [CameraState](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraState.html) для списка возможных состояний камеры.
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -945,7 +945,7 @@ map.camera.stateChannel.listen((sdk.CameraState cameraState) {
 
 ### Получение позиции камеры
 
-Чтобы получить текущую позицию камеры, используйте свойство `position` (см. объект [CameraPosition](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition-class.html)):
+Чтобы получить текущую позицию камеры, используйте свойство `position` (см. объект [CameraPosition](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition-class.html)):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -963,7 +963,7 @@ sdkMap.camera.positionChannel.listen((position) {
 
 ### Расчёт позиции камеры
 
-Чтобы отобразить на экране объект или группу объектов, используйте метод расчёта позиции камеры [calcPositionForObjects](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/calcPositionForObjects.html) или [calcPositionForGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/calcPositionForGeometry.html):
+Чтобы отобразить на экране объект или группу объектов, используйте метод расчёта позиции камеры [calcPositionForObjects](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/calcPositionForObjects.html) или [calcPositionForGeometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/calcPositionForGeometry.html):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -1027,37 +1027,37 @@ map.camera.move(position)
 
 ### Настройка точки позиции и обзора камеры
 
-Вы можете управлять отображением карты на экране, например, менять размер области видимости карты, при этом сохраняя позицию обзора. Для этого используйте экранные точки: точку позиции камеры [BaseCamera.positionPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BaseCamera/positionPoint.html) и точку обзора камеры [BaseCamera.viewPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BaseCamera/viewPoint.html).
+Вы можете управлять отображением карты на экране, например, менять размер области видимости карты, при этом сохраняя позицию обзора. Для этого используйте экранные точки: точку позиции камеры [BaseCamera.positionPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BaseCamera/positionPoint.html) и точку обзора камеры [BaseCamera.viewPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BaseCamera/viewPoint.html).
 
 <br />
 
-Точка позиции камеры ([BaseCamera.positionPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BaseCamera/positionPoint.html)) — точка экрана, к которой привязана камера, с учётом отступов [BaseCamera.padding](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BaseCamera/padding.html). Точка задаётся относительно области видимости карты:
+Точка позиции камеры ([BaseCamera.positionPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BaseCamera/positionPoint.html)) — точка экрана, к которой привязана камера, с учётом отступов [BaseCamera.padding](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BaseCamera/padding.html). Точка задаётся относительно области видимости карты:
 
 ```dart
 const cameraPositionPoint = sdk.CameraPositionPoint(x: 0.5, y: 0.5);
 map.camera.positionPoint = cameraPositionPoint;
 ```
 
-При изменении точки позиции камеры меняется область видимости карты и смещается точка наблюдения [CameraPosition.Point](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition/point.html) — точка на местности в географических координатах, которая находится в точке позиции камеры. Угол наклона [CameraPosition.Tilt](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition/tilt.html) и угол поворота камеры [CameraPosition.Bearing](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition/bearing.html) не меняются:
+При изменении точки позиции камеры меняется область видимости карты и смещается точка наблюдения [CameraPosition.Point](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition/point.html) — точка на местности в географических координатах, которая находится в точке позиции камеры. Угол наклона [CameraPosition.Tilt](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition/tilt.html) и угол поворота камеры [CameraPosition.Bearing](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition/bearing.html) не меняются:
 
 <img src="/img/mobile-sdk/camera-position-point-before.png" height="500" align="center" /> <img src="/img/mobile-sdk/camera-position-point-after.png" height="500" align="center" />
 
 <br />
 
-Точка обзора камеры ([BaseCamera.viewPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BaseCamera/viewPoint.html)) — точка экрана, в которую направлен «взгляд» камеры. Точка задаётся относительно области видимости карты:
+Точка обзора камеры ([BaseCamera.viewPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BaseCamera/viewPoint.html)) — точка экрана, в которую направлен «взгляд» камеры. Точка задаётся относительно области видимости карты:
 
 ```dart
 const cameraViewPoint = sdk.CameraViewPoint(x: 0.5, y: 0.5);
 map.camera.viewPoint = cameraViewPoint;
 ```
 
-При изменении точки обзора камеры меняется направление обзора относительно точки наблюдения. Точка наблюдения [CameraPosition.Point](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition/point.html) не смещается, также не меняется угол наклона [CameraPosition.Tilt](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition/tilt.html) и угол поворота камеры [CameraPosition.Bearing](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/CameraPosition/bearing.html):
+При изменении точки обзора камеры меняется направление обзора относительно точки наблюдения. Точка наблюдения [CameraPosition.Point](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition/point.html) не смещается, также не меняется угол наклона [CameraPosition.Tilt](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition/tilt.html) и угол поворота камеры [CameraPosition.Bearing](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/CameraPosition/bearing.html):
 
 <Video src="/video/MSDK.ViewPoint.mp4" width="300px" />
 
 ### visibleArea и visibleRect
 
-У камеры есть два свойства, которые описывают геометрию видимой области, но делают это по-разному. [visibleRect](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BaseCamera/visibleRect.html) имеет тип [GeoRect](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoRect-class.html) и всегда является прямоугольником. [visibleArea](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/BaseCamera/visibleArea.html) представляет собой произвольную геометрию. Проще всего увидеть на примере с разными углами наклона камеры относительно карты:
+У камеры есть два свойства, которые описывают геометрию видимой области, но делают это по-разному. [visibleRect](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BaseCamera/visibleRect.html) имеет тип [GeoRect](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoRect-class.html) и всегда является прямоугольником. [visibleArea](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/BaseCamera/visibleArea.html) представляет собой произвольную геометрию. Проще всего увидеть на примере с разными углами наклона камеры относительно карты:
 
 * При наклоне 45° `visibleRect` и `visibleArea` не будут равны: `visibleRect` в данном случае будет больше, т.к. он должен быть прямоугольником и содержать в себе `visibleArea`.
 
@@ -1071,7 +1071,7 @@ map.camera.viewPoint = cameraViewPoint;
 
 ### Определение попадания объекта в видимую область камеры
 
-С помощью свойства `visibleArea` мы можем получить область карты, которая попадает в камеру, в виде [Geometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Geometry-class.html). С помощью метода `intersects()` мы можем получить пересечение видимой области камеры с нужной нам геометрией:
+С помощью свойства `visibleArea` мы можем получить область карты, которая попадает в камеру, в виде [Geometry](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Geometry-class.html). С помощью метода `intersects()` мы можем получить пересечение видимой области камеры с нужной нам геометрией:
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -1083,9 +1083,9 @@ camera.visibleArea.intersects(geometry)
 
 С помощью SDK вы можете отображать поэтажные планы зданий на карте и переключаться между этажами. Детальные поэтажные планы доступны только для определённых групп зданий (например, торговых центров). Чтобы начать работу, получите доступ к Places API и дополнительно к информации о поэтажных планах зданий. Подробнее см. в разделе [Начало работы](/flutter/sdk/start).
 
-Основной объект для работы с поэтажными планами — класс [IndoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IndoorManager-class.html), который доступен через свойство карты [indoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/indoorManager.html).
+Основной объект для работы с поэтажными планами — класс [IndoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IndoorManager-class.html), который доступен через свойство карты [indoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/indoorManager.html).
 
-Чтобы получить информацию о поэтажных планах здания, которое в данный момент отображается на карте, используйте свойство `focusedBuilding` класса [IndoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IndoorManager-class.html) или подпишитесь на канал `focusedBuildingChannel`:
+Чтобы получить информацию о поэтажных планах здания, которое в данный момент отображается на карте, используйте свойство `focusedBuilding` класса [IndoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IndoorManager-class.html) или подпишитесь на канал `focusedBuildingChannel`:
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -1112,7 +1112,7 @@ subscription?.cancel();
 
 ### Показ и скрытие поэтажных планов
 
-Чтобы управлять отображением поэтажных планов, используйте метод `setIndoorState()` класса [IndoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IndoorManager-class.html):
+Чтобы управлять отображением поэтажных планов, используйте метод `setIndoorState()` класса [IndoorManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IndoorManager-class.html):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -1126,7 +1126,7 @@ map.indoorManager.setIndoorState(sdk.IndoorManagerState.disabled);
 
 ### Переключение между этажами
 
-Чтобы переключаться между этажами, укажите индекс нужного этажа в свойстве `activeLevelIndex` объекта [IndoorBuilding](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IndoorBuilding-class.html):
+Чтобы переключаться между этажами, укажите индекс нужного этажа в свойстве `activeLevelIndex` объекта [IndoorBuilding](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IndoorBuilding-class.html):
 
 ```dart
 // Получить информацию о текущем здании
@@ -1156,7 +1156,7 @@ if (building != null) {
 
 ### Создание UI для управления этажами
 
-Чтобы создать UI-элемент управления этажами, используйте модель [IndoorControlModel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IndoorControlModel-class.html):
+Чтобы создать UI-элемент управления этажами, используйте модель [IndoorControlModel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IndoorControlModel-class.html):
 
 ```dart
 import 'dart:async';
@@ -1244,7 +1244,7 @@ class _SimpleIndoorControlWidgetState extends State<SimpleIndoorControlWidget> {
 
 ### Выделение этажей
 
-Чтобы выделить определённый этаж (например, с важными объектами), используйте свойство `markedLevels` модели [IndoorControlModel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/IndoorControlModel-class.html):
+Чтобы выделить определённый этаж (например, с важными объектами), используйте свойство `markedLevels` модели [IndoorControlModel](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/IndoorControlModel-class.html):
 
 ```dart
 import 'package:dgis_mobile_sdk_map/dgis.dart' as sdk;
@@ -1262,7 +1262,7 @@ final bool isMarked = _indoorControlModel.isLevelMarked(1); // true для эт�
 
 ## Пробки на карте {#traffic}
 
-Чтобы отобразить слой пробок на карте, создайте источник данных [TrafficSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/TrafficSource-class.html) и передайте его в метод карты [addSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/addSource.html).
+Чтобы отобразить слой пробок на карте, создайте источник данных [TrafficSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/TrafficSource-class.html) и передайте его в метод карты [addSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/addSource.html).
 
 ```dart
 final sdk.TrafficSource trafficSource = sdk.TrafficSource(sdkContext);
@@ -1275,14 +1275,14 @@ map.addSource(trafficSource);
 
 ### Отображение событий на карте
 
-Чтобы показать слой дорожных событий на карте, создайте источник данных [RoadEventSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventSource-class.html) и добавьте его на карту с помощью метода карты [addSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/addSource.html):
+Чтобы показать слой дорожных событий на карте, создайте источник данных [RoadEventSource](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventSource-class.html) и добавьте его на карту с помощью метода карты [addSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/addSource.html):
 
 ```dart
 final roadEventSource = sdk.RoadEventSource(sdkContext);
 map?.addSource(roadEventSource);
 ```
 
-Чтобы удалить созданный источник данных и все связанные с ним объекты, вызовите метод карты [removeSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/removeSource.html):
+Чтобы удалить созданный источник данных и все связанные с ним объекты, вызовите метод карты [removeSource()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/removeSource.html):
 
 ```dart
 map?.removeSource(roadEventSource);
@@ -1292,7 +1292,7 @@ map?.removeSource(roadEventSource);
 
 Вы можете добавить собственное дорожное событие на карту, которое смогут увидеть все пользователи карт <Brand />. Вы можете разместить событие на карте только в радиусе 2 км от своего текущего местоположения.
 
-1. Создайте экземпляр менеджера объектов [RoadEventManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventManager-class.html):
+1. Создайте экземпляр менеджера объектов [RoadEventManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventManager-class.html):
 
    ```dart
    final roadEventManager = sdk.RoadEventManager(sdkContext);
@@ -1300,7 +1300,7 @@ map?.removeSource(roadEventSource);
 
 2. Добавьте событие одного из типов ниже (каждому типу соответствует своя иконка на карте):
 
-   * ДТП. Вызовите метод [createAccident()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventManager/createAccident.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html)), затронутые полосы движения ([Lane](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Lane.html)) и текстовое описание события:
+   * ДТП. Вызовите метод [createAccident()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventManager/createAccident.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html)), затронутые полосы движения ([Lane](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Lane.html)) и текстовое описание события:
 
      ```dart
      final accidentLocation = sdk.GeoPoint(
@@ -1325,7 +1325,7 @@ map?.removeSource(roadEventSource);
      });
      ```
 
-   * Камера ГИБДД. Вызовите метод [createCamera()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventManager/createCamera.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html)) и текстовое описание:
+   * Камера ГИБДД. Вызовите метод [createCamera()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventManager/createCamera.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html)) и текстовое описание:
 
      ```dart
      final cameraLocation = sdk.GeoPoint(
@@ -1348,7 +1348,7 @@ map?.removeSource(roadEventSource);
      });
      ```
 
-   * Перекрытие дорожного движения. Вызовите метод [createRoadRestriction()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventManager/createRoadRestriction.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html)) и текстовое описание:
+   * Перекрытие дорожного движения. Вызовите метод [createRoadRestriction()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventManager/createRoadRestriction.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html)) и текстовое описание:
 
      ```dart
      final restrictionLocation = sdk.GeoPoint(
@@ -1371,7 +1371,7 @@ map?.removeSource(roadEventSource);
      });
      ```
 
-   * Дорожные работы. Вызовите метод [createRoadWorks()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventManager/createRoadWorks.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html)), затронутые полосы движения ([Lane](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Lane.html)) и текстовое описание события:
+   * Дорожные работы. Вызовите метод [createRoadWorks()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventManager/createRoadWorks.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html)), затронутые полосы движения ([Lane](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Lane.html)) и текстовое описание события:
 
      ```dart
      final roadWorksLocation = sdk.GeoPoint(
@@ -1396,7 +1396,7 @@ map?.removeSource(roadEventSource);
      });
      ```
 
-   * Комментарий. Вызовите метод [createComment()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventManager/createComment.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html)) и текстовое описание:
+   * Комментарий. Вызовите метод [createComment()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventManager/createComment.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html)) и текстовое описание:
 
      ```dart
      final commentLocation = sdk.GeoPoint(
@@ -1419,7 +1419,7 @@ map?.removeSource(roadEventSource);
      });
      ```
 
-   * Другое событие. Вызовите метод [createOther()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/RoadEventManager/createOther.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GeoPoint-class.html)), затронутые полосы движения ([Lane](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Lane.html)) и текстовое описание события:
+   * Другое событие. Вызовите метод [createOther()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/RoadEventManager/createOther.html) и укажите координаты события ([GeoPoint](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GeoPoint-class.html)), затронутые полосы движения ([Lane](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Lane.html)) и текстовое описание события:
 
      ```dart
      final otherLocation = sdk.GeoPoint(
@@ -1446,7 +1446,7 @@ map?.removeSource(roadEventSource);
 
 ## Получение объектов по экранным координатам {#getting-objects-using-screen-coordinates}
 
-Информацию об объектах на карте можно получить, используя пиксельные координаты. Для этого нужно вызвать метод карты [getRenderedObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Map/getRenderedObjects.html), указав координаты в пикселях и радиус в экранных миллиметрах (не более 30). Метод вернет отложенный результат, содержащий информацию обо всех найденных объектах в указанном радиусе на видимой области карты (список `List<RenderedObjectInfo>`).
+Информацию об объектах на карте можно получить, используя пиксельные координаты. Для этого нужно вызвать метод карты [getRenderedObjects()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Map/getRenderedObjects.html), указав координаты в пикселях и радиус в экранных миллиметрах (не более 30). Метод вернет отложенный результат, содержащий информацию обо всех найденных объектах в указанном радиусе на видимой области карты (список `List<RenderedObjectInfo>`).
 
 Пример функции, которая принимает координаты нажатия на экран и передаёт их в метод `getRenderedObjects()`:
 
@@ -1458,7 +1458,7 @@ map.getRenderedObjects(sdk.ScreenPoint(), sdk.ScreenDistance(30.0)).then((List<s
 });
 ```
 
-Кроме использования напрямую, можно установить функцию обратного вызова для тапа ([addObjectTappedCallback](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapWidgetController/addObjectTappedCallback.html)) или лонгтапа ([addObjectLongTouchCallback](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapWidgetController/addObjectLongTouchCallback.html)) в [MapWidgetController](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/MapWidgetController-class.html), как показано в примере с [выделением объектов по нажатию на карту](#highlight-on-tap).
+Кроме использования напрямую, можно установить функцию обратного вызова для тапа ([addObjectTappedCallback](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapWidgetController/addObjectTappedCallback.html)) или лонгтапа ([addObjectLongTouchCallback](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapWidgetController/addObjectLongTouchCallback.html)) в [MapWidgetController](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/MapWidgetController-class.html), как показано в примере с [выделением объектов по нажатию на карту](#highlight-on-tap).
 
 ## Работа с жестами управления картой {#working-with-map-control-gestures}
 
@@ -1480,7 +1480,7 @@ map.getRenderedObjects(sdk.ScreenPoint(), sdk.ScreenDistance(30.0)).then((List<s
 * масштабирование карты при помощи тап-тап-свайп жеста одним пальцем;
 * наклон камеры свайпом двумя пальцами вверх или вниз.
 
-По умолчанию включены все жесты. При необходимости можно отключить какие-либо жесты при помощи [GestureManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GestureManager-class.html).
+По умолчанию включены все жесты. При необходимости можно отключить какие-либо жесты при помощи [GestureManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GestureManager-class.html).
 
 Получить `GestureManager` можно напрямую у `MapWidgetController`:
 
@@ -1496,9 +1496,9 @@ mapWidgetController.getMapAsync((map) {
 * `disableGesture` — отключение жестов;
 * `gestureEnabled` — проверка, включён или отключён жест.
 
-Для изменения настроек или получения информации о нескольких жестах за раз можно работать напрямую со свойством [enabledGestures](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GestureManager/enabledGestures.html).
+Для изменения настроек или получения информации о нескольких жестах за раз можно работать напрямую со свойством [enabledGestures](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GestureManager/enabledGestures.html).
 
-Конкретный жест задаётся при помощи значений из [Gesture](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/Gesture.html). Значение `scaling` отвечает за всю группу жестов масштабирования карты. Отключить эти жесты по одному нельзя.
+Конкретный жест задаётся при помощи значений из [Gesture](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/Gesture.html). Значение `scaling` отвечает за всю группу жестов масштабирования карты. Отключить эти жесты по одному нельзя.
 
 У некоторых жестов есть свой перечень настроек:
 
@@ -1507,8 +1507,8 @@ mapWidgetController.getMapAsync((map) {
 * `ScalingRecognizeSettings` для масштабирования;
 * `TiltRecognizeSettings` для наклона.
 
-Подробнее о настройках можно прочитать на соответствующих страницах в документации. Объекты этих настроек доступны через свойства [GestureManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GestureManager-class.html).
+Подробнее о настройках можно прочитать на соответствующих страницах в документации. Объекты этих настроек доступны через свойства [GestureManager](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GestureManager-class.html).
 
-Кроме настроек конкретного жеста, также существуют настройки поведения масштабирования и поворота карты. Можно настроить точку, относительно которой будут происходить операции поворота и масштабирования карты. По умолчанию эти операции работают относительно «центра масс» точек постановки пальцев. Это поведение можно сменить при помощи настройки [EventsProcessingSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/EventsProcessingSettings-class.html). Настройку можно установить при помощи метода [setSettingsAboutMapPositionPoint()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis_mobile_sdk/GestureManager/setSettingsAboutMapPositionPoint.html).
+Кроме настроек конкретного жеста, также существуют настройки поведения масштабирования и поворота карты. Можно настроить точку, относительно которой будут происходить операции поворота и масштабирования карты. По умолчанию эти операции работают относительно «центра масс» точек постановки пальцев. Это поведение можно сменить при помощи настройки [EventsProcessingSettings](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/EventsProcessingSettings-class.html). Настройку можно установить при помощи метода [setSettingsAboutMapPositionPoint()](https://pub.dev/documentation/dgis_mobile_sdk_full/latest/dgis/GestureManager/setSettingsAboutMapPositionPoint.html).
 
 Для управления одновременным срабатыванием нескольких жестов используется метод `setMutuallyExclusiveGestures`.
