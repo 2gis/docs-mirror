@@ -58,7 +58,7 @@
 
 Разместите один или несколько инстансов хранилища Apache Cassandra в приватной сети.
 
-Рекомендуется включить доступ к Apache Cassandra по протоколу JMX, чтобы разрешить очистку снимков хранилища (см. [Обновление сервиса Tiles API](/on-premise-api-platform/update/maps#update-tiles-api)).
+Рекомендуется настроить автоматическое удаление снимков (snapshots) Apache Cassandra, чтобы удалённые данные о тайлах не занимали место на диске (см. [Автоматическое удаление старых данных](/on-premise-api-platform/update/maps#data-cleanup)).
 
 Если настройки безопасности не разрешают автоматическое создание пространств ключей ([keyspace](https://cassandra.apache.org/doc/latest/cassandra/architecture/overview.html)), то для хранения данных о тайлах [создайте пространство ключей вручную](/on-premise-api-platform/advanced/maps-advanced#keyspace).
 
@@ -70,8 +70,6 @@
   * `tiles-cassandra-3.storage.example.local`.
 * Имя пользователя: `cassandrauser`.
 * Пароль: `CASSANDRAPASSWORD-DWTYB05URKZJEDDN`.
-* Имя пользователя для JMX: `jmxuser`.
-* Пароль для JMX: `JMXPASSWORD-MNZLQTFH0MDDHIX8`.
 
 ### 9.3. Установите сервисы карт {#install-maps-services}
 
@@ -121,8 +119,7 @@
      credentials:
        user: cassandrauser
        password: CASSANDRAPASSWORD-DWTYB05URKZJEDDN
-       jmxUser: jmxuser
-       jmxPassword: JMXPASSWORD-MNZLQTFH0MDDHIX8
+
      tls:
        enabled: false
        enableHostVerification: false
@@ -157,7 +154,6 @@
      cleaner:
        enabled: true
        limit: 3
-     clearSnapshots: true
 
    api:
      imagePullSecrets: [onpremise-registry-creds]
@@ -239,7 +235,7 @@
      * `hosts`: массив из одного и более IP-адресов или имён хоста инсталляции Apache Cassandra.
      * `replicaFactor`: фактор репликации. Задайте подходящее значение для этой настройки в соответствии с вашей инсталляцией Apache Cassandra.
      * При необходимости [задайте подходящее значение](https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html) для настроек консистентности данных в соответствии с вашей инсталляцией Apache Cassandra.
-     * `credentials`: учётные данные для аутентификации. Значения `user` и `password` являются обязательными, а `jmxUser` и `jmxPassword` используются только для очистки снимков хранилища (см. [Обновление сервиса Tiles API](/on-premise-api-platform/update/maps#update-tiles-api)). Значение по умолчанию каждого из параметров — `cassandra`.
+     * `credentials`: учётные данные для аутентификации. Значения `user` и `password` обязательны. Значение по умолчанию каждого из параметров — `cassandra`.
      * `tls`: конфигурация TLS для доступа к Apache Cassandra.
        * `enabled`: включите, если Apache Cassandra использует TLS для клиентских подключений. Значение по умолчанию: `false` (выключено).
        * `enableHostVerification`: включите для проверки имени хоста во время TLS-соединения. Значение по умолчанию: `true` (включено).
@@ -265,7 +261,7 @@
 
      * `workerResources`: настройки вычислительных ресурсов для воркера. Чтобы узнать рекомендуемые значения ресурсов, см. [Вычислительные ресурсы](/on-premise-api-platform/requirements#resources).
 
-     * `cleaner` и `clearSnapshots`: настройки автоматического удаления старых данных. Подробнее см. в разделе [Обновление сервиса Tiles API](/on-premise-api-platform/update/maps#update-tiles-api).
+     * `cleaner`: настройки автоматического удаления старых данных. Подробнее см. в разделе [Автоматическое удаление старых данных](/on-premise-api-platform/update/maps#data-cleanup).
 
      См. [Жизненный цикл артефактов установки](/on-premise-api-platform/overview/lifecycle) для получения дополнительной информации о работе процесса импорта.
 

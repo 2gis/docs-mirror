@@ -147,8 +147,29 @@ sidebar: on-premise-api-platform
 
 2. В настройке `importer.cleaner.limit` укажите количество предыдущих пространств ключей, которые нужно хранить. Например, `1` означает, что будет оставлено всего одно предыдущее пространство, а все более старые будут удалены. При этом на диске нужно будет зарезервировать как минимум троекратный запас свободного места под пространства ключей (временное, текущее и N предыдущих).
 
-3. По умолчанию удалённые данные всё ещё будут занимать дисковое пространство в виде [снимков (snapshots)](https://cassandra.apache.org/doc/latest/cassandra/operating/backups.html#types-of-backups) в Cassandra. Удалить устаревшие снимки можно вручную с помощью [nodetool clearsnapshot](https://cassandra.apache.org/doc/latest/cassandra/tools/nodetool/clearsnapshot.html), или можно настроить автоматическое удаление через JMX:
+3. При удалении пространства ключей Apache Cassandra по умолчанию создаёт его [снимок (snapshot)](https://cassandra.apache.org/doc/latest/cassandra/operating/backups.html#types-of-backups), поэтому удалённые данные продолжают занимать место на диске. Сервис Tiles API не удаляет такие снимки. Чтобы снимки не накапливались, выберите один из вариантов:
 
-   1. Убедитесь, что в вашей конфигурации Cassandra включён удалённый доступ по JMX.
-   2. Задайте настройки `cassandra.credentials.jmxUser` и `cassandra.credentials.jmxPassword`.
-   3. В настройке `importer.clearSnapshots` укажите значение `true`.
+   * Задайте срок хранения снимков в конфигурационном файле `cassandra.yaml`:
+
+     ```yaml
+     auto_snapshot: true
+     auto_snapshot_ttl: 6h
+     ```
+
+     Укажите в параметре `auto_snapshot_ttl` подходящее значение. Параметр поддерживается в Apache Cassandra начиная с версии 4.1.
+
+   * Отключите создание снимков в конфигурационном файле `cassandra.yaml`:
+
+     ```yaml
+     auto_snapshot: false
+     ```
+
+     В этом случае удалённые данные нельзя будет восстановить из снимка.
+
+   * Удаляйте устаревшие снимки вручную с помощью [nodetool clearsnapshot](https://cassandra.apache.org/doc/stable/cassandra/managing/tools/nodetool/clearsnapshot.html).
+
+   :::note
+
+   Параметры `auto_snapshot` и `auto_snapshot_ttl` действуют для всех пространств ключей на узле Apache Cassandra, а не только для пространств ключей Tiles API. Учитывайте это, если кластер Apache Cassandra используется другими сервисами.
+
+   :::

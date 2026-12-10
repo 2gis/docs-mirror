@@ -5,6 +5,35 @@ sidebar: on-premise-api-platform
 
 Чтобы установить сервисы API-платформы версии 2.44.0 и выше, установите [утилиту 2GIS CLI версии 3](/on-premise-api-platform/releases/dgcli-releases#v3) и следуйте инструкциям по обновлению.
 
+## 2.62.0
+
+Дата релиза: 2026-12-02
+
+<h3 id="dependencies_v2.62.0">Зависимости</h3>
+
+Перед обновлением любого сервиса в составе API-платформы версии 2.62.0 убедитесь, что установлены компоненты-зависимости нужных версий:
+
+| <div style={{"width":"200px"}}>Компонент</div> | Минимальная версия |
+| ---------------------------------------- | ------ |
+| Утилита 2GIS CLI                         | [3](/on-premise-api-platform/releases/dgcli-releases#v3)      |
+| Базовые сервисы                          | [2.12.0](/on-premise-api-platform/releases/core#2120)  |
+
+Подробнее см. в разделе **Обновление** текущей документации.
+
+<h3 id="new_v2.62.0">Новое</h3>
+
+| <div style={{"width":"170px"}}>Сервис</div> | Изменения |
+| --- | --- |
+| API карт<br />(MapGL JS API) | См. [полный список изменений](/mapgl/releases#v1820) с версии 1.80.0 по версию 1.82.0. |
+| API карт<br />(RasterJS API) | Добавлена возможность ограничить входящий и исходящий трафик сервиса с помощью [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/). Для этого добавлены блоки параметров: <ul><li>`networkPolicy` — настройки ограничения входящего (`networkPolicy.ingress`) и исходящего (`networkPolicy.egress`) трафика;</li><li>`ingress.networkPolicyPeer` — селектор подов Ingress-контроллера, которым разрешён доступ к сервису, если включены и Ingress, и ограничение входящего трафика.</li></ul> См. [пример values.yaml на GitHub](https://github.com/2gis/on-premise-helm-charts/blob/Platform-2.62.0/charts/raster-js-api/values.yaml). |
+| API поиска<br />(Search API v8) | Добавлена возможность распределять индексы между пулами сервиса Unisearcher. Для этого добавлены: <ul><li>блок параметров `unisearcherPools`;</li><li>параметры `unisearcher.syncer.poolId` и `unisearcher.syncer.assignmentPath`.</li></ul> См. [пример values.yaml на GitHub](https://github.com/2gis/on-premise-helm-charts/blob/Platform-2.62.0/charts/search-api-v8/values.yaml). |
+
+<h3 id="breaking_v2.62.0">Изменения, влияющие на обратную совместимость</h3>
+
+| <div style={{"width":"170px"}}>Сервис</div> | Изменения |
+| --- | --- |
+| API карт<br />(Tiles API) | <ul><li>Импорт данных больше не использует доступ к Apache Cassandra по протоколу JMX.</li><li>Удалены параметры `cassandra.credentials.jmxUser`, `cassandra.credentials.jmxPassword` и `importer.clearSnapshots`.</li><li>Из образа импортера удалена утилита `nodetool`. Снимки (snapshots), которые Apache Cassandra создаёт при удалении пространств ключей, больше не удаляются в процессе импорта. Подробнее см. в разделе [Автоматическое удаление старых данных](/on-premise-api-platform/update/maps#data-cleanup).</li></ul> См. [пример values.yaml на GitHub](https://github.com/2gis/on-premise-helm-charts/blob/Platform-2.62.0/charts/tiles-api/values.yaml), а также см. [обновлённый конфигурационный файл](/on-premise-api-platform/installation#install-tiles-api). |
+
 ## 2.61.0
 
 Дата релиза: 2026-11-16
