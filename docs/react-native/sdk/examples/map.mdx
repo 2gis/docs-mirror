@@ -7,65 +7,39 @@ sidebar: reactnativesdk
 
 Чтобы создать карту, создайте [MapControllerOptions](/react-native/sdk/reference/stable/struct#map-controller-options), получите состояние контроллера с помощью метода [useMapController()](/react-native/sdk/reference/stable/method#use-map-controller) и передайте его в [MapView](/react-native/sdk/reference/stable/method#map-view).
 
+Хук автоматически закрывает контроллер при размонтировании компонента. Если вы создаёте контроллер напрямую через [MapController.create()](/react-native/sdk/reference/stable/class#map-controller/create), завершайте работу с ним через [closeMapController()](/react-native/sdk/reference/stable/method#close-map-controller).
+
 ```tsx
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-import {
-  Bearing,
-  CameraPosition,
-  DGis,
-  GeoPoint,
-  Latitude,
-  Longitude,
-  MapControllerOptions,
-  MapView,
-  Tilt,
-  useMapController,
-  Zoom,
-} from '@2gis/dgis-mobile-sdk-full';
-
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { DGis, MapView, useMapController } from '@2gis/dgis-mobile-sdk-full';
+const context = DGis.createContext();
 function point(latitude: number, longitude: number) {
-  return new GeoPoint({
-    latitude: new Latitude({ value: latitude }),
-    longitude: new Longitude({ value: longitude }),
-  });
+  return {
+    latitude: latitude,
+    longitude: longitude,
+  };
 }
-
 export function MapScreen() {
-  const context = useMemo(() => DGis.createContext(), []);
   const options = useMemo(
-    () =>
-      new MapControllerOptions({
-        position: new CameraPosition({
-          point: point(55.7522, 37.6156),
-          zoom: new Zoom({ value: 14 }),
-          tilt: new Tilt({ value: 0 }),
-          bearing: new Bearing({ value: 0 }),
-        }),
-      }),
+    () => ({
+      position: {
+        point: point(55.7522, 37.6156),
+        zoom: 14,
+        tilt: 0,
+        bearing: 0,
+      },
+    }),
     [],
   );
   const controllerState = useMapController(context, options);
-  const mapController =
-    controllerState.status === 'ready' ? controllerState.controller : null;
-
-  useEffect(() => {
-    if (mapController === null) {
-      return;
-    }
-
-    return () => {
-      mapController.destroy();
-    };
-  }, [mapController]);
-
-  useEffect(() => {
-    return () => DGis.releaseContext(context);
-  }, [context]);
-
-  return <MapView controllerState={controllerState} style={styles.map} />;
+  return (
+    <SafeAreaProvider>
+      <MapView controllerState={controllerState} style={styles.map} />
+    </SafeAreaProvider>
+  );
 }
-
 const styles = StyleSheet.create({
   map: { flex: 1 },
 });
@@ -80,20 +54,14 @@ const styles = StyleSheet.create({
 Источники данных можно передать в [MapControllerOptions](/react-native/sdk/reference/stable/struct#map-controller-options) при создании карты или добавить позже через [map.addSource()](/react-native/sdk/reference/stable/class#map/add-source).
 
 ```tsx
-import {
-  DgisSource,
-  DgisSourceWorkingMode,
-  MapControllerOptions,
-} from '@2gis/dgis-mobile-sdk-full';
-
+import { DgisSource, DgisSourceWorkingMode } from '@2gis/dgis-mobile-sdk-full';
 const source = DgisSource.createDgisSource(
   context,
   DgisSourceWorkingMode.Online,
 );
-
-const options = new MapControllerOptions({
+const options = {
   sources: [source],
-});
+};
 ```
 
 Для реалистичных данных используйте метод [DgisSource.createImmersiveDgisSource()](/react-native/sdk/reference/stable/class#dgis-source/create-immersive-dgis-source):
@@ -103,7 +71,7 @@ const immersiveSource = DgisSource.createImmersiveDgisSource(context);
 map.addSource(immersiveSource);
 ```
 
-{/* ### Подключение растровой карты {#add-raster-map}
+### Подключение растровой карты {#add-raster-map}
 
 По умолчанию в SDK используется векторная карта, тайлы для которой предоставляет [Map Tiles API](/maps/others/maptiles/overview). Если вы хотите использовать растровую карту, вы можете подключить её двумя способами:
 
@@ -141,25 +109,21 @@ map.addSource(immersiveSource);
 
 ```tsx
 import {
-  DefaultRasterUrlTemplate,
   RasterTileSource,
   RasterUrlTemplate,
 } from '@2gis/dgis-mobile-sdk-full';
-
 const rasterSource = new RasterTileSource(
   context,
   'my_raster_layer',
-  RasterUrlTemplate.defaultSource(
-    new DefaultRasterUrlTemplate({
-      urlTemplate: 'https://tile{n}.maps.2gis.com/v2/tiles/{tileset}/{z}/{x}/{y}.png?key={key}',
-    }),
-  ),
+  RasterUrlTemplate.defaultSource({
+    urlTemplate:
+      'https://tile{n}.maps.2gis.com/v2/tiles/{tileset}/{z}/{x}/{y}.png?key={key}',
+  }),
 );
-
 map.addSource(rasterSource);
-``` */}
+```
 
-{/* ### Офлайн-режим {#offline-mode}
+### Офлайн-режим {#offline-mode}
 
 1. Выполните [подготовительные шаги](/react-native/sdk/start#offline-mode), чтобы карта могла работать с предзагруженными данными.
 
@@ -171,22 +135,19 @@ map.addSource(rasterSource);
 
 ```tsx
 import { DgisSource, DgisSourceWorkingMode } from '@2gis/dgis-mobile-sdk-full';
-
 const offlineSource = DgisSource.createDgisSource(
   context,
   DgisSourceWorkingMode.Offline,
 );
-
 map.addSource(offlineSource);
-``` */}
+```
 
 ## Добавление объектов {#add-objects}
 
 Для добавления динамических объектов на карту (маркеров, линий, кругов, многоугольников) нужно создать менеджер объектов ([MapObjectManager](/react-native/sdk/reference/stable/class#map-object-manager)), указав объект карты. При удалении менеджера объектов удаляются все связанные с ним объекты на карте. Менеджер можно создать для слоя динамических объектов из стиля или передать `null`, чтобы разместить объекты поверх остальных слоёв.
 
 ```tsx
-import { MapObjectManager, type Map } from '@2gis/dgis-mobile-sdk-full';
-
+import { MapObjectManager } from '@2gis/dgis-mobile-sdk-full';
 const manager = new MapObjectManager(map, null);
 ```
 
@@ -204,30 +165,19 @@ const manager = new MapObjectManager(map, null);
 
 Чтобы добавить маркер на карту, нужно создать объект [Marker](/react-native/sdk/reference/stable/class#marker), указав нужные настройки в [MarkerOptions](/react-native/sdk/reference/stable/struct#marker-options), и передать его в вызов `addObject()` менеджера объектов.
 
-Единственный обязательный параметр — координаты маркера (`position`).
+Обязательные параметры — координаты маркера (`position`) и иконка (`icon`). Если маркер должен отображать только текст, передайте `icon: null`.
 
 ```tsx
-import {
-  GeoPointWithElevation,
-  Latitude,
-  LogicalPixel,
-  Longitude,
-  Marker,
-  MarkerOptions,
-  TextStyle,
-} from '@2gis/dgis-mobile-sdk-full';
-
-const marker = new Marker(
-  new MarkerOptions({
-    position: new GeoPointWithElevation({
-      latitude: new Latitude({ value: 55.7522 }),
-      longitude: new Longitude({ value: 37.6156 }),
-    }),
-    text: 'Офис',
-    textStyle: new TextStyle({ fontSize: new LogicalPixel({ value: 14 }) }),
-  }),
-);
-
+import { Marker } from '@2gis/dgis-mobile-sdk-full';
+const marker = new Marker({
+  position: {
+    latitude: 55.7522,
+    longitude: 37.6156,
+  },
+  text: 'Офис',
+  icon: null,
+  textStyle: { fontSize: 14 },
+});
 manager.addObject(marker);
 ```
 
@@ -245,27 +195,16 @@ manager.addObject(marker);
 Например, чтобы создать маркер с SVG-иконкой:
 
 ```tsx
-import {
-  GeoPointWithElevation,
-  ImageLoader,
-  Latitude,
-  Longitude,
-  Marker,
-  MarkerOptions,
-} from '@2gis/dgis-mobile-sdk-full';
-
+import { ImageLoader, Marker } from '@2gis/dgis-mobile-sdk-full';
 const imageLoader = new ImageLoader(context);
 const icon = await imageLoader.loadSVGFromAsset('assets/icons/bridge.svg');
-
-const marker = new Marker(
-  new MarkerOptions({
-    position: new GeoPointWithElevation({
-      latitude: new Latitude({ value: 55.7522 }),
-      longitude: new Longitude({ value: 37.6156 }),
-    }),
-    icon,
-  }),
-);
+const marker = new Marker({
+  position: {
+    latitude: 55.7522,
+    longitude: 37.6156,
+  },
+  icon,
+});
 ```
 
 ### Линия {#polyline}
@@ -275,25 +214,12 @@ const marker = new Marker(
 Вы можете указать координаты вершин линии и настроить её ширину, цвет и другие параметры.
 
 ```tsx
-import {
-  Color,
-  LogicalPixel,
-  Polyline,
-  PolylineOptions,
-} from '@2gis/dgis-mobile-sdk-full';
-
-const polyline = new Polyline(
-  new PolylineOptions({
-    points: [
-      point(55.7522, 37.6156),
-      point(55.758, 37.62),
-      point(55.764, 37.61),
-    ],
-    width: new LogicalPixel({ value: 4 }),
-    color: new Color({ argb: 0xff1e88e5 }),
-  }),
-);
-
+import { Polyline } from '@2gis/dgis-mobile-sdk-full';
+const polyline = new Polyline({
+  points: [point(55.7522, 37.6156), point(55.758, 37.62), point(55.764, 37.61)],
+  width: 4,
+  color: { argb: 0xff1e88e5 },
+});
 manager.addObject(polyline);
 ```
 
@@ -304,26 +230,15 @@ manager.addObject(polyline);
 Координаты для многоугольника указываются в виде двумерного списка. Первый вложенный список должен содержать координаты основных вершин многоугольника. Остальные вложенные списки не обязательны и могут быть заданы для того, чтобы создать вырез внутри многоугольника (один дополнительный список — один вырез в виде многоугольника).
 
 ```tsx
-import {
-  Color,
-  LogicalPixel,
-  Polygon,
-  PolygonOptions,
-} from '@2gis/dgis-mobile-sdk-full';
-
-const polygon = new Polygon(
-  new PolygonOptions({
-    contours: [[
-      point(55.751, 37.61),
-      point(55.755, 37.619),
-      point(55.748, 37.622),
-    ]],
-    color: new Color({ argb: 0x5538bdf8 }),
-    strokeWidth: new LogicalPixel({ value: 2 }),
-    strokeColor: new Color({ argb: 0xff0284c7 }),
-  }),
-);
-
+import { Polygon } from '@2gis/dgis-mobile-sdk-full';
+const polygon = new Polygon({
+  contours: [
+    [point(55.751, 37.61), point(55.755, 37.619), point(55.748, 37.622)],
+  ],
+  color: { argb: 0x5538bdf8 },
+  strokeWidth: 2,
+  strokeColor: { argb: 0xff0284c7 },
+});
 manager.addObject(polygon);
 ```
 
@@ -332,24 +247,14 @@ manager.addObject(polygon);
 Чтобы нарисовать на карте окружность, создайте объект [Circle](/react-native/sdk/reference/stable/class#circle), указав нужные настройки в [CircleOptions](/react-native/sdk/reference/stable/struct#circle-options), и передайте его в метод `addObject()` менеджера объектов:
 
 ```tsx
-import {
-  Circle,
-  CircleOptions,
-  Color,
-  LogicalPixel,
-  Meter,
-} from '@2gis/dgis-mobile-sdk-full';
-
-const circle = new Circle(
-  new CircleOptions({
-    position: point(55.7522, 37.6156),
-    radius: new Meter({ value: 150 }),
-    color: new Color({ argb: 0x44f97316 }),
-    strokeWidth: new LogicalPixel({ value: 2 }),
-    strokeColor: new Color({ argb: 0xffea580c }),
-  }),
-);
-
+import { Circle } from '@2gis/dgis-mobile-sdk-full';
+const circle = new Circle({
+  position: point(55.7522, 37.6156),
+  radius: 150,
+  color: { argb: 0x44f97316 },
+  strokeWidth: 2,
+  strokeColor: { argb: 0xffea580c },
+});
 manager.addObject(circle);
 ```
 
@@ -398,36 +303,26 @@ manager.addObject(circle);
 
 ```tsx
 import {
-  GeoPointWithElevation,
-  Latitude,
-  LogicalPixel,
-  Longitude,
   ModelLoader,
   ModelMapObject,
-  ModelMapObjectOptions,
   ModelSize,
 } from '@2gis/dgis-mobile-sdk-full';
-
 const modelLoader = new ModelLoader(context);
 const data = await modelLoader.loadFromAsset('map/model.glb');
-
-const model = new ModelMapObject(
-  new ModelMapObjectOptions({
-    position: new GeoPointWithElevation({
-      latitude: new Latitude({ value: 55.7522 }),
-      longitude: new Longitude({ value: 37.6156 }),
-    }),
-    data,
-    size: ModelSize.logicalPixel(new LogicalPixel({ value: 80 })),
-  }),
-);
-
+const model = new ModelMapObject({
+  position: {
+    latitude: 55.7522,
+    longitude: 37.6156,
+  },
+  data,
+  size: ModelSize.logicalPixel(80),
+});
 manager.addObject(model);
 ```
 
 ### Добавление нескольких объектов {#add-multiple-objects}
 
-Если на карту необходимо добавить коллекцию объектов, то добавление через метод [addObject()](/react-native/sdk/reference/stable/class#map-object-manager/add-object) в цикле по всей коллекции приведёт к потере производительности. Для добавления коллекции объектов нужно сначала подготовить всю коллекцию и добавить её через метод [addObjects()](/react-native/sdk/reference/stable/class#map-object-manager/add-objects):
+Если на карту необходимо добавить коллекцию объектов, то добавление через метод `addObject()` в цикле по всей коллекции приведет к потере производительности. Для добавления коллекции объектов нужно сначала подготовить всю коллекцию и добавить её через метод [addObjects()](/react-native/sdk/reference/stable/class#map-object-manager/add-objects):
 
 ```tsx
 manager.addObjects([marker, polyline, polygon, circle]);
@@ -449,31 +344,25 @@ manager.removeAll();
 
 ```tsx
 import {
-  LogicalPixel,
   MapObjectManager,
-  SimpleClusterOptions,
-  TextStyle,
-  Zoom,
   type SimpleClusterObject,
   type SimpleClusterRenderer,
 } from '@2gis/dgis-mobile-sdk-full';
-
 const clusterRenderer: SimpleClusterRenderer = {
   renderCluster(cluster: SimpleClusterObject) {
-    return new SimpleClusterOptions({
+    return {
       icon: null,
       text: String(cluster.objectCount),
-      textStyle: new TextStyle({ fontSize: new LogicalPixel({ value: 16 }) }),
-    });
+      textStyle: { fontSize: 16 },
+    };
   },
 };
-
 const clusteredManager = MapObjectManager.withClustering(
   map,
-  new LogicalPixel({ value: 80 }),
-  new Zoom({ value: 18 }),
+  80,
+  18,
   clusterRenderer,
-  new Zoom({ value: 0 }),
+  0,
   null,
 );
 ```
@@ -494,9 +383,9 @@ const clusteredManager = MapObjectManager.withClustering(
 ```tsx
 const generalizedManager = MapObjectManager.withGeneralization(
   map,
-  new LogicalPixel({ value: 80 }),
-  new Zoom({ value: 18 }),
-  new Zoom({ value: 0 }),
+  80,
+  18,
+  0,
   null,
 );
 ```
@@ -507,26 +396,74 @@ const generalizedManager = MapObjectManager.withGeneralization(
 
 Вы можете заменить стандартный маркер геопозиции на карте на пользовательскую 3D-модель. См. требования к загружаемым моделям в разделе [3D-модели](#3d-models).
 
-Чтобы установить пользовательский маркер геопозиции:
+Установите пользовательский маркер геопозиции одним из способов:
 
-1. Создайте источник данных о геопозиции с помощью объекта [MyLocationMapObjectSource](/react-native/sdk/reference/stable/class#my-location-map-object-source) и установите тип маркера `Model` в параметре `markerType`:
-2. Добавьте созданный источник на карту с помощью метода `map.addSource()`.
+<Tabs>
+<TabItem value="api" label="Через API" default>
 
-```tsx
-import {
-  MyLocationControllerSettings,
-  MyLocationMapObjectMarkerType,
-  MyLocationMapObjectSource,
-} from '@2gis/dgis-mobile-sdk-full';
+1. Преобразуйте подготовленную 3D-модель в объект [ModelData](/react-native/sdk/reference/stable/class#model-data) с помощью метода [ModelLoader.loadFromAsset()](/react-native/sdk/reference/stable/class#model-loader/load-from-asset):
 
-const locationSource = new MyLocationMapObjectSource(
-  context,
-  new MyLocationControllerSettings({}),
-  MyLocationMapObjectMarkerType.Model,
-);
+    ```tsx
+    import { ModelLoader } from '@2gis/dgis-mobile-sdk-full';
 
-map.addSource(locationSource);
-```
+    const modelLoader = new ModelLoader(context);
+    const modelData = await modelLoader.loadFromAsset('map/model.glb');
+    ```
+
+2. Создайте источник данных о геопозиции с помощью объекта [MyLocationMapObjectSource](/react-native/sdk/reference/stable/class#my-location-map-object-source) и установите тип маркера `Model` в параметре `markerType`:
+3. Добавьте созданный источник на карту с помощью метода `map.addSource()`.
+
+    ```tsx
+    import {
+      MyLocationMapObjectMarkerType,
+      MyLocationMapObjectSource,
+    } from '@2gis/dgis-mobile-sdk-full';
+    const locationSource = new MyLocationMapObjectSource(
+      context,
+      {},
+      MyLocationMapObjectMarkerType.Model,
+    );
+    map.addSource(locationSource);
+    ```
+
+</TabItem>
+<TabItem value="style-editor" label="В Редакторе стилей">
+
+1. Откройте [Редактор стилей](https://styles.2gis.com/).
+2. Откройте стиль или [создайте новый](/maps/styles/create).
+3. Загрузите подготовленную 3D-модель:
+
+    1. В верхнем меню откройте вкладку **Модели** и выберите **Загрузить модели**.
+
+        <img src="/img/mobile-sdk/editor_load_model.png" alt="Загрузка моделей на вкладке Модели" />
+
+    2. Нажмите **Выбрать файлы** и загрузите один или несколько файлов с моделями.
+    3. Дождитесь загрузки файлов и нажмите **ОК**.
+
+        <img src="/img/mobile-sdk/editor_model_loaded.png" width="500" alt="Модели загружены" />
+
+        Теперь ваши модели будут доступны для работы в Редакторе стилей.
+
+4. В списке готовых слоёв выберите слой в папке **Dynamic objects**:
+
+    - **Foot GPS model** — стиль маркера геопозиции. По умолчанию — маркер в виде цветной точки.
+    - **Foot GPS model degraded** — стиль маркера геопозиции при низкой точности геопозиции. По умолчанию — маркер в виде серой точки.
+    - **Foot GPS direction model** — стиль луча, который указывает направление движения, применяется вместе с маркером геопозиции. По умолчанию — цветной конус.
+
+    <br/>
+
+    <img src="/img/mobile-sdk/editor_dynamic_object_layers.png" width="400" alt="Слои динамических объектов" />
+
+5. Перейдите на вкладку **Стиль** и в выпадающем списке **Источник модели** выберите загруженную модель.
+
+    <img src="/img/mobile-sdk/editor_custom_model_source.png" alt="Выбор источника модели" />
+
+6. Если необходимо, повторите шаги 4–5, чтобы установить модели для других слоёв.
+
+7. [Экспортируйте и подключите стиль](/maps/styles/connect#react-native-sdk).
+
+</TabItem>
+</Tabs>
 
 {/* ## Стилизация объектов
 
@@ -538,9 +475,7 @@ import {
   GeometryMapObjectBuilder,
   parseGeoJson,
 } from '@2gis/dgis-mobile-sdk-full';
-
 const geometry = parseGeoJson(featureCollection)[0].geometryChannel.value;
-
 const styledObject = new GeometryMapObjectBuilder()
   .setGeometry(geometry)
   .setObjectAttributes([
@@ -562,37 +497,25 @@ const styledObject = new GeometryMapObjectBuilder()
 2. Проверьте первый объект и вызовите метод [setHighlighted()](/react-native/sdk/reference/stable/class#dgis-source/set-highlighted), который получает на вход список идентификаторов справочника изменяемых объектов [DgisObjectId](/react-native/sdk/reference/stable/struct#dgis-object-id).
 
 ```tsx
-import {
-  DgisMapObject,
-  DgisSource,
-  ScreenDistance,
-  ScreenPoint,
-} from '@2gis/dgis-mobile-sdk-full';
-
-const connection = controller.gestureRecognizer.tap.subscribe(screenPoint => {
-  const future = map.getRenderedObjects(
-    new ScreenPoint({ x: screenPoint.x, y: screenPoint.y }),
-    new ScreenDistance({ value: 8 }),
-  );
-
-  future.onComplete(
-    objects => {
+import { DgisMapObject, DgisSource } from '@2gis/dgis-mobile-sdk-full';
+const connection = controller.gestureRecognizer.tap.subscribe((screenPoint) => {
+  map.getRenderedObjects(
+    { x: screenPoint.x, y: screenPoint.y },
+    8,
+  ).toPromise().then(
+    (objects) => {
       const info = objects[0];
       const object = info?.item.item;
       const source = info?.item.source;
-
       if (object instanceof DgisMapObject && source instanceof DgisSource) {
         source.setHighlighted([object.id], true);
       }
-
-      future.destroy();
     },
-    error => {
+    (error) => {
       console.warn(error);
     },
   );
 });
-
 // Когда обработчик больше не нужен:
 connection.disconnect();
 ```
@@ -612,25 +535,18 @@ connection.disconnect();
 Функция `moveToCameraPosition()` возвращает объект `Future`, который можно использовать, чтобы обработать событие завершения перелёта.
 
 ```tsx
-import {
-  CameraAnimationType,
-  CameraPosition,
-  Duration,
-  Zoom,
-} from '@2gis/dgis-mobile-sdk-full';
-
+import { CameraAnimationType, Duration } from '@2gis/dgis-mobile-sdk-full';
 const future = map.camera.moveToCameraPosition(
-  new CameraPosition({
+  {
     point: point(55.7522, 37.6156),
-    zoom: new Zoom({ value: 16 }),
-  }),
+    zoom: 16,
+  },
   Duration.ofMilliseconds(600),
   CameraAnimationType.Default,
 );
-
 future.onComplete(
-  () => future.destroy(),
-  error => {
+  (result) => console.log('Camera move:', result),
+  (error) => {
     console.warn(error);
   },
 );
@@ -660,7 +576,6 @@ const cameraPosition = map.camera.position;
 
 ```tsx
 import { calcPositionForObjects } from '@2gis/dgis-mobile-sdk-full';
-
 const position = calcPositionForObjects(
   map.camera,
   [marker, polyline],
@@ -670,7 +585,6 @@ const position = calcPositionForObjects(
   null,
   null,
 );
-
 map.camera.position = position;
 ```
 
@@ -681,9 +595,7 @@ map.camera.position = position;
 Точка позиции камеры (`BaseCamera.positionPoint`) — точка экрана, к которой привязана камера, с учётом отступов `BaseCamera.padding`. Точка задаётся относительно области видимости карты:
 
 ```tsx
-import { CameraPositionPoint } from '@2gis/dgis-mobile-sdk-full';
-
-map.camera.positionPoint = new CameraPositionPoint({ x: 0.5, y: 0.75 });
+map.camera.positionPoint = { x: 0.5, y: 0.75 };
 ```
 
 При изменении точки позиции камеры меняется область видимости карты и смещается точка наблюдения [CameraPosition.point](/react-native/sdk/reference/stable/struct#camera-position/point) — точка на местности в географических координатах, которая находится в точке позиции камеры. Угол наклона [CameraPosition.tilt](/react-native/sdk/reference/stable/struct#camera-position/tilt) и угол поворота камеры [CameraPosition.bearing](/react-native/sdk/reference/stable/struct#camera-position/bearing) не меняются:
@@ -695,9 +607,7 @@ map.camera.positionPoint = new CameraPositionPoint({ x: 0.5, y: 0.75 });
 Точка обзора камеры (`BaseCamera.viewPoint`) — точка экрана, в которую направлен «взгляд» камеры. Точка задаётся относительно области видимости карты:
 
 ```tsx
-import { CameraViewPoint } from '@2gis/dgis-mobile-sdk-full';
-
-map.camera.viewPoint = new CameraViewPoint({ x: 0.5, y: 0.5 });
+map.camera.viewPoint = { x: 0.5, y: 0.5 };
 ```
 
 При изменении точки обзора камеры меняется направление обзора относительно точки наблюдения. Точка наблюдения `CameraPosition.point` не смещается, также не меняется угол наклона `CameraPosition.tilt` и угол поворота камеры `CameraPosition.bearing`:
@@ -738,10 +648,8 @@ map.camera.visibleArea.intersects(geometry);
 
 ```tsx
 import { IndoorManagerState } from '@2gis/dgis-mobile-sdk-full';
-
 // Показать поэтажные планы
 map.indoorManager.setIndoorState(IndoorManagerState.Enabled);
-
 // Скрыть поэтажные планы
 map.indoorManager.setIndoorState(IndoorManagerState.Disabled);
 ```
@@ -751,17 +659,22 @@ map.indoorManager.setIndoorState(IndoorManagerState.Disabled);
 Чтобы получить информацию о поэтажных планах здания, которое в данный момент отображается на карте, используйте свойство `focusedBuilding` класса [IndoorManager](/react-native/sdk/reference/stable/class#indoor-manager) или подпишитесь на канал `focusedBuildingChannel`:
 
 ```tsx
-const connection = map.indoorManager.focusedBuildingChannel.subscribe(building => {
-  if (building !== null) {
-    console.log('Focused building:', building.id);
-  }
-});
+const connection = map.indoorManager.focusedBuildingChannel.subscribe(
+  (building) => {
+    if (building !== null) {
+      console.log('Focused building:', building.id);
+    }
+  },
+);
 ```
 
 Чтобы переключаться между этажами, укажите индекс нужного этажа в свойстве `activeLevelIndex` объекта [IndoorBuilding](/react-native/sdk/reference/stable/class#indoor-building):
 
 ```tsx
-map.indoorManager.focusedBuilding.activeLevelIndex = 2;
+const building = map.indoorManager.focusedBuilding;
+if (building !== null) {
+  building.activeLevelIndex = 2n;
+}
 ```
 
 ### Создание UI для управления этажами
@@ -770,7 +683,6 @@ map.indoorManager.focusedBuilding.activeLevelIndex = 2;
 
 ```tsx
 import { IndoorControl } from '@2gis/dgis-mobile-sdk-full';
-
 <IndoorControl map={map} showOverview />;
 ```
 
@@ -784,7 +696,6 @@ import { IndoorControl } from '@2gis/dgis-mobile-sdk-full';
 
 ```tsx
 import { TrafficSource } from '@2gis/dgis-mobile-sdk-full';
-
 const trafficSource = new TrafficSource(context);
 map.addSource(trafficSource);
 ```
@@ -799,7 +710,6 @@ map.addSource(trafficSource);
 
 ```tsx
 import { RoadEventSource } from '@2gis/dgis-mobile-sdk-full';
-
 const roadEventSource = new RoadEventSource(context);
 map.addSource(roadEventSource);
 ```
@@ -829,20 +739,17 @@ map.removeSource(roadEventSource);
 
 ```tsx
 import { EnumSet, Lane, RoadEventManager } from '@2gis/dgis-mobile-sdk-full';
-
 const roadEventManager = RoadEventManager.instance(context);
 const future = roadEventManager.createRoadWorks(
   point(55.7522, 37.6156),
   EnumSet.of(Lane),
   'Ремонт дороги',
 );
-
 future.onComplete(
-  result => {
+  (result) => {
     console.log('Road event created:', result);
-    future.destroy();
   },
-  error => {
+  (error) => {
     console.warn(error);
   },
 );
@@ -853,19 +760,12 @@ future.onComplete(
 Информацию об объектах на карте можно получить, используя пиксельные координаты. Для этого нужно вызвать метод карты [getRenderedObjects()](/react-native/sdk/reference/stable/class#map/get-rendered-objects), указав координаты в пикселях и радиус в экранных миллиметрах (не более 30). Метод вернет отложенный результат, содержащий информацию обо всех найденных объектах в указанном радиусе на видимой области карты (список `List<RenderedObjectInfo>`).
 
 ```tsx
-import { ScreenDistance, ScreenPoint } from '@2gis/dgis-mobile-sdk-full';
-
-const future = map.getRenderedObjects(
-  new ScreenPoint({ x: 120, y: 240 }),
-  new ScreenDistance({ value: 12 }),
-);
-
+const future = map.getRenderedObjects({ x: 120, y: 240 }, 12);
 future.onComplete(
-  objects => {
+  (objects) => {
     console.log(objects[0]?.closestMapPoint);
-    future.destroy();
   },
-  error => {
+  (error) => {
     console.warn(error);
   },
 );
@@ -889,13 +789,14 @@ future.onComplete(
 По умолчанию включены все жесты. При необходимости можно отключить какие-либо жесты при помощи [GestureManager](/react-native/sdk/reference/stable/class#gesture-manager).
 
 ```tsx
-const tapConnection = controller.gestureRecognizer.tap.subscribe(point => {
+const tapConnection = controller.gestureRecognizer.tap.subscribe((point) => {
   console.log('Tap:', point.x, point.y);
 });
-
-const longTouchConnection = controller.gestureRecognizer.longTouch.subscribe(point => {
-  console.log('Long touch:', point.x, point.y);
-});
+const longTouchConnection = controller.gestureRecognizer.longTouch.subscribe(
+  (point) => {
+    console.log('Long touch:', point.x, point.y);
+  },
+);
 ```
 
 Для жестов доступны методы:
@@ -906,9 +807,7 @@ const longTouchConnection = controller.gestureRecognizer.longTouch.subscribe(poi
 
 ```tsx
 import { TransformGesture } from '@2gis/dgis-mobile-sdk-full';
-
 const gestureManager = controller.gestureRecognizer.gestureManager;
-
 gestureManager?.disableGesture(TransformGesture.Rotation);
 gestureManager?.enableGesture(TransformGesture.Scaling);
 ```

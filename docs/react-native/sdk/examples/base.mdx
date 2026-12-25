@@ -3,11 +3,34 @@ sidebar: reactnativesdk
 ---
 # Общие принципы
 
+Примеры в этом разделе используют API React Native SDK 14.3.0 и выше. При переходе с версии 14.2.0 учитывайте [изменения API](/react-native/sdk/releases/latest).
+
+## Значения и объекты SDK {#values-and-objects}
+
+Основная информация о работе с объектами SDK:
+
+* Структуры передаются обычными объектами JavaScript.
+* В аргументах методов можно опускать поля, для которых SDK задаёт значения по умолчанию.
+* Числовые типы, например [Latitude](/react-native/sdk/reference/stable/typeAlias#latitude), [Longitude](/react-native/sdk/reference/stable/typeAlias#longitude), [Zoom](/react-native/sdk/reference/stable/typeAlias#zoom) и [LogicalPixel](/react-native/sdk/reference/stable/typeAlias#logical-pixel) передаются числами, а 64-битные идентификаторы — значениями `bigint`:
+
+    ```tsx
+    import { CameraPosition } from '@2gis/dgis-mobile-sdk-full';
+
+    const point = { latitude: 55.7522, longitude: 37.6156 };
+    // create() дополняет входные данные до полной структуры CameraPosition.
+    const position = CameraPosition.create({ point, zoom: 14 });
+    console.log(position.zoom);
+    ```
+
+* Ресурсами объектов SDK управляет сборщик мусора. У объектов нет методов `destroy()` и `equals()`.
+* Геттеры объектов и каналов возвращают стабильные ссылки: сравнивайте объекты через `===`.
+* Для подписок и отмены незавершённых запросов используйте отдельные методы, описанные ниже.
+
 ## Отложенные результаты {#deferred-results}
 
-Некоторые методы SDK, например запросы к справочнику или маршрутизатору, возвращают отложенный результат `Future<T>`. Для работы с ним сохраните ссылку на [Future](/react-native/sdk/reference/stable/class#future) до завершения операции и подпишитесь через [onComplete()](/react-native/sdk/reference/stable/class#future/on-complete).
+Некоторые методы SDK, например запросы к API справочника или построения маршрутов, возвращают отложенный результат `Future<T>`. Для работы с ним сохраните ссылку на [Future](/react-native/sdk/reference/stable/class#future) до завершения операции и подпишитесь через [onComplete()](/react-native/sdk/reference/stable/class#future/on-complete).
 
-Вызов [destroy()](/react-native/sdk/reference/stable/class#future/destroy) можно использовать для явной ранней очистки native-ресурсов, например после получения результата или при размонтировании экрана. Это необязательный шаг для объектов SDK, но он полезен для долгих операций и экранов с частым созданием запросов.
+Для отмены запроса используйте [Future.cancel()](/react-native/sdk/reference/stable/class#future/cancel). Если удобнее работать с `async` или `await`, вызовите [Future.toPromise()](/react-native/sdk/reference/stable/class#future/to-promise): он удерживает запрос до завершения операции.
 
 Пример получения объекта из справочника:
 
@@ -19,42 +42,34 @@ import {
   type DirectoryObject,
   type Future,
 } from '@2gis/dgis-mobile-sdk-full';
-
 function useDirectoryObject(context: Context, id: string) {
   const searchManager = useMemo(
     () => SearchManager.createOnlineManager(context),
     [context],
   );
-  const futureRef = useRef<Future<DirectoryObject | null> | null>(null);
+  const futureRef = useRef<Future<DirectoryObject[]> | null>(null);
   const [object, setObject] = useState<DirectoryObject | null>(null);
-
   useEffect(() => {
-    return () => searchManager.destroy();
-  }, [searchManager]);
-
-  useEffect(() => {
-    const future = searchManager.searchById(id);
+    setObject(null);
+    const future = searchManager.searchByIds([id]);
     futureRef.current = future;
-
     future.onComplete(
-      result => {
-        future.destroy();
+      (result) => {
+        if (futureRef.current !== future) return;
         futureRef.current = null;
-        setObject(result);
+        setObject(result[0] ?? null);
       },
-      error => {
-        future.destroy();
+      (error) => {
+        if (futureRef.current !== future) return;
         futureRef.current = null;
         console.warn(error);
       },
     );
-
     return () => {
-      futureRef.current?.destroy();
       futureRef.current = null;
+      future.cancel();
     };
   }, [id, searchManager]);
-
   return object;
 }
 ```
@@ -70,17 +85,14 @@ function useDirectoryObject(context: Context, id: string) {
 ```tsx
 import { useEffect } from 'react';
 import type { Map } from '@2gis/dgis-mobile-sdk-full';
-
 function useCameraChanges(map: Map | null) {
   useEffect(() => {
     if (map === null) {
       return;
     }
-
-    const connection = map.camera.changed.subscribe(change => {
+    const connection = map.camera.changed.subscribe((change) => {
       console.log('Camera changed:', change);
     });
-
     return () => {
       connection.disconnect();
     };

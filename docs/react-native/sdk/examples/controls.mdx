@@ -28,7 +28,6 @@ import {
   ZoomControl,
   type MapControllerState,
 } from '@2gis/dgis-mobile-sdk-full';
-
 export function MapWithControls({
   controllerState,
   requestLocationPermission,
@@ -38,7 +37,6 @@ export function MapWithControls({
 }) {
   const map =
     controllerState.status === 'ready' ? controllerState.controller.map : null;
-
   return (
     <View style={styles.root}>
       <MapView controllerState={controllerState} style={styles.map} />
@@ -61,7 +59,6 @@ export function MapWithControls({
     </View>
   );
 }
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   map: { flex: 1 },
@@ -87,7 +84,6 @@ import {
   makeTrafficControlColors,
   makeZoomControlColors,
 } from '@2gis/dgis-mobile-sdk-full';
-
 const palette = {
   background: '#1F2937',
   transparentBackground: 'rgba(31,41,55,0.6)',
@@ -99,7 +95,6 @@ const palette = {
   mediumAlert: '#F59E0B',
   highAlert: '#EF4444',
 };
-
 <TrafficControl map={map} colors={makeTrafficControlColors(palette)} />;
 <ZoomControl map={map} colors={makeZoomControlColors(palette)} />;
 ```
@@ -117,7 +112,6 @@ import {
   type Context,
   type Suggest,
 } from '@2gis/dgis-mobile-sdk-full';
-
 export function SearchBox({ context }: { context: Context }) {
   const searchManager = useMemo(
     () => SearchManager.createOnlineManager(context),
@@ -125,48 +119,41 @@ export function SearchBox({ context }: { context: Context }) {
   );
   const [suggests, setSuggests] = useState<Suggest[]>([]);
   const futureRef = useRef<ReturnType<SearchManager['suggest']> | null>(null);
-
   useEffect(() => {
     return () => {
-      futureRef.current?.destroy();
-      searchManager.destroy();
+      const future = futureRef.current;
+      futureRef.current = null;
+      future?.cancel();
     };
   }, [searchManager]);
-
   const onChangeText = (text: string) => {
+    const previousFuture = futureRef.current;
+    futureRef.current = null;
+    previousFuture?.cancel();
     if (text.trim() === '') {
       setSuggests([]);
       return;
     }
-
-    futureRef.current?.destroy();
-
-    const query = SuggestQueryBuilder.fromQueryText(text).build();
+    const query = new SuggestQueryBuilder(text).build();
     const future = searchManager.suggest(query);
     futureRef.current = future;
-
     future.onComplete(
-      result => {
+      (result) => {
         if (futureRef.current !== future) {
           return;
         }
-
         futureRef.current = null;
         setSuggests(result.suggests);
-        future.destroy();
       },
-      error => {
+      (error) => {
         if (futureRef.current !== future) {
           return;
         }
-
         futureRef.current = null;
         console.warn(error);
-        future.destroy();
       },
     );
   };
-
   return (
     <View>
       <TextInput onChangeText={onChangeText} />
@@ -179,3 +166,57 @@ export function SearchBox({ context }: { context: Context }) {
   );
 }
 ```
+
+## Навигация {#navigation}
+
+В версии **Full** компонент [NavigationView](/react-native/sdk/reference/stable/method#navigation-view) размещает готовые элементы навигации поверх карты: манёвры, скорость, оставшееся время в пути и расстояние, полосу пробок и кнопки управления. Передайте ему те же экземпляры [MapController](/react-native/sdk/reference/stable/class#map-controller) и [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager), которые используются для [настройки навигации](/react-native/sdk/examples/navigation). Оберните приложение в `SafeAreaProvider`, как показано в [Начале работы](/react-native/sdk/start#initialize).
+
+```tsx
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import {
+  MapView,
+  NavigationView,
+  type Context,
+  type MapControllerState,
+  type NavigationManager,
+} from '@2gis/dgis-mobile-sdk-full';
+
+export function NavigationScreen({
+  context,
+  controllerState,
+  navigationManager,
+}: {
+  context: Context;
+  controllerState: MapControllerState;
+  navigationManager: NavigationManager;
+}) {
+  const controller = controllerState.status === 'ready'
+    ? controllerState.controller
+    : null;
+
+  useEffect(() => {
+    if (controller === null) return;
+    navigationManager.mapManager.addMap(controller.map);
+    return () => {
+      navigationManager.stop();
+      navigationManager.mapManager.removeMap(controller.map);
+    };
+  }, [controller, navigationManager]);
+
+  return (
+    <View style={{ flex: 1 }}>
+      <MapView controllerState={controllerState} style={{ flex: 1 }} />
+      {controller !== null && (
+        <NavigationView
+          sdkContext={context}
+          navigationManager={navigationManager}
+          mapController={controller}
+        />
+      )}
+    </View>
+  );
+}
+```
+
+Чтобы отобразить мини-карту, создайте отдельный контроллер через [useMapController()](/react-native/sdk/reference/stable/method#use-map-controller) и передайте его состояние в свойство `miniMapControllerState` компонента [NavigationView](/react-native/sdk/reference/stable/method#navigation-view). В панели навигации появится переключатель для отображения мини-карты.

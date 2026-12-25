@@ -1,0 +1,522 @@
+---
+sidebar: reactnativesdk
+---
+# Навигация
+
+С помощью SDK вы можете работать со следующими сценариями навигации:
+
+* Запустить навигатор в разных режимах ([свободная навигация](#free-drive-mode), [ведение по маршруту](#turn-by-turn-mode) и [симуляция ведения](#simulation)), в том числе [внутри зданий](#indoor-navigation).
+* Предлагать пользователю [альтернативные маршруты](#alternative-routes) по пути.
+* Получать [динамические данные маршрута](#dynamic-route-data) в ходе навигации.
+* Настраивать [звуковые оповещения](#sound-notifications) в навигаторе.
+
+Элементы для работы с навигацией доступны в пакете `@2gis/dgis-mobile-sdk-full`.
+
+Чтобы создать навигатор, используйте готовые элементы интерфейса и класс [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager). Вы можете получать данные о текущем местоположении устройства одним из способов:
+
+* Использовать стандартный источник данных и при необходимости включить определение текущего местоположения через [Radar API](#radar-api).
+* Настроить навигатор для работы с [собственным источником геопозиции](#custom-location-source).
+
+Дополнительно вы можете изменить [маркер геопозиции](#custom-location-marker) в навигаторе на пользовательскую 3D-модель.
+
+## Начало работы {#getting-started}
+
+Создайте объект [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager) и добавьте экземпляр карты через свойство `mapManager`. Чтобы отображать состояние навигатора в интерфейсе, подпишитесь на `uiModel`:
+
+```tsx
+import {
+  NavigationManager,
+  RouterType,
+  TrafficRouter,
+} from '@2gis/dgis-mobile-sdk-full';
+const trafficRouter = new TrafficRouter(context, RouterType.Hybrid);
+const navigationManager = new NavigationManager(context, trafficRouter);
+navigationManager.mapManager.addMap(map);
+const stateConnection = navigationManager.uiModel.stateChannel.subscribe(
+  (state) => {
+    console.log('Navigation state:', state);
+  },
+);
+```
+
+Чтобы отображать объекты маршрута на карте, необходимо подписаться на канал `objectsChannel` через свойство [routeMapObjectsProvider](/react-native/sdk/reference/stable/class#navigation-manager/route-map-objects-provider) навигатора
+
+```tsx
+navigationManager.mapManager.addMap(map);
+const connection =
+  navigationManager.routeMapObjectsProvider.objectsChannel.subscribe(
+    (objects) => {
+      console.log('Navigation route objects:', objects.length);
+    },
+  );
+```
+
+## Использование Radar API {#radar-api}
+
+Для определения местоположения устройства вы можете дополнительно использовать [Radar API](/api/navigation/radar/overview). Radar API вычисляет местоположение по сотовым вышкам и ближайшим точкам доступа Wi-Fi.
+
+Если включено использование Radar API, то постоянно сравнивается точность геопозиции, полученная из GPS и через Radar API. По умолчанию приоритетной является геопозиция, вычисленная с помощью GPS, но если сигнал GPS слабый или недоступен, используется геопозиция, вычисленная через Radar API.
+
+Включение Radar выполняется на нативном уровне приложения и зависит от конфигурации подключённого Native SDK.
+
+### Разрешения для приложения
+
+Запросите разрешение на получение геопозиции устройства средствами React Native SDK или выбранной библиотеки разрешений. Затем передайте React Native SDK, что разрешение получено.
+
+```tsx
+import { LocationService } from '@2gis/dgis-mobile-sdk-full';
+const locationService = new LocationService(context);
+async function onLocationPermissionGranted() {
+  locationService.onPermissionGranted();
+}
+```
+
+### Включение Radar API
+
+Чтобы использовать Radar API:
+
+1. Купите доступ к Radar API и убедитесь, что доступ к нему включён в вашем ключе для работы с SDK. Подробнее о получении ключа для работы с SDK см. в разделе [Начало работы](/react-native/sdk/start).
+2. Включите Radar API в нативной конфигурации приложения. В React Native-слое используйте тот же [LocationService](/react-native/sdk/reference/stable/class#location-service) и [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager), что и для обычной навигации.
+
+## Настройки геопозиции {#configure-geolocation}
+
+### Изменение источника геопозиции {#custom-location-source}
+
+В качестве источника данных о текущем местоположении вы можете использовать собственный источник геопозиции. Для этого реализуйте интерфейсы [LocationProvider](/react-native/sdk/reference/stable/interface#location-provider) и [HeadingProvider](/react-native/sdk/reference/stable/interface#heading-provider) и передайте их в параметры `locationProvider` и `headingProvider` соответственно при инициализации SDK через [DGis.createContext()](/react-native/sdk/reference/stable/class#dgis/create-context).
+
+```tsx
+const context = DGis.createContext(
+  httpOptions,
+  logOptions,
+  vendorConfig,
+  keySource,
+  dataCollectionConsent,
+  locationProvider,
+  headingProvider,
+);
+```
+
+Провайдеры должны отправлять обновления через нотификаторы, полученные с помощью метода `setNotifiers()`, и прекращать слежение, когда вместо нотификаторов передано `null`.
+
+### Изменение маркера геопозиции {#custom-location-marker}
+
+Вы можете заменить стандартный маркер геопозиции в навигаторе на пользовательскую 3D-модель. См. требования к загружаемым моделям в разделе [3D-модели](/react-native/sdk/examples/map#3d-models).
+
+Установите пользовательский маркер геопозиции одним из способов:
+
+<Tabs>
+<TabItem value="api" label="Через API" default>
+
+1. Запустите загрузку 3D-модели. Метод [ModelLoader.loadFromAsset()](/react-native/sdk/reference/stable/class#model-loader/load-from-asset) возвращает `Promise` с объектом [ModelData](/react-native/sdk/reference/stable/class#model-data).
+
+    ```tsx
+    import { ModelLoader } from '@2gis/dgis-mobile-sdk-full';
+
+    const modelLoader = new ModelLoader(context);
+    const modelDataPromise = modelLoader.loadFromAsset('map/model.glb');
+    ```
+
+2. Получите источник маркера геопозиции через свойство [myLocationMapObjectSource](/react-native/sdk/reference/stable/class#my-location-map-object-source-provider/my-location-map-object-source) провайдера `myLocationMapObjectSourceProvider` объекта [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager):
+
+    ```tsx
+    const source =
+      navigationManager.myLocationMapObjectSourceProvider.myLocationMapObjectSource;
+    ```
+
+3. Получите объект маркера геопозиции через свойство [item](/react-native/sdk/reference/stable/class#my-location-map-object-source/item) источника и установите 3D-модель с помощью метода [setModelData()](/react-native/sdk/reference/stable/class#my-location-map-object/set-model-data):
+
+    ```tsx
+    const myLocationObject = source.item;
+
+    modelDataPromise
+      .then((modelData) => {
+        myLocationObject.setModelData(modelData);
+      })
+      .catch((error) => {
+        console.warn(error);
+      });
+    ```
+
+</TabItem>
+<TabItem value="style-editor" label="В Редакторе стилей">
+
+1. Откройте [Редактор стилей](https://styles.2gis.com/).
+2. Откройте стиль или [создайте новый](/maps/styles/create).
+3. Загрузите подготовленную 3D-модель:
+
+    1. В верхнем меню откройте вкладку **Модели** и выберите **Загрузить модели**.
+
+        <img src="/img/mobile-sdk/editor_load_model.png" alt="Загрузка моделей на вкладке Модели" />
+
+    2. Нажмите **Выбрать файлы** и загрузите один или несколько файлов с моделями.
+    3. Дождитесь загрузки файлов и нажмите **ОК**.
+
+        <img src="/img/mobile-sdk/editor_model_loaded.png" width="500" alt="Модели загружены" />
+
+        Теперь ваши модели будут доступны для работы в Редакторе стилей.
+
+4. В списке готовых слоёв выберите слой в папке **Dynamic objects**:
+
+    - **Vehicle GPS marker** — стиль маркера геопозиции при навигации. По умолчанию — маркер в виде цветного курсора.
+    - **Vehicle GPS marker degraded** — стиль маркера геопозиции при навигации в условиях низкой точности геопозиции. По умолчанию — маркер в виде серого курсора.
+
+    <br/>
+
+    <img src="/img/mobile-sdk/editor_dynamic_object_layers.png" width="400" alt="Слои динамических объектов" />
+
+5. Перейдите на вкладку **Стиль** и в выпадающем списке **Источник модели** выберите загруженную модель.
+
+    <img src="/img/mobile-sdk/editor_custom_model_source.png" alt="Выбор источника модели" />
+
+6. Если необходимо, повторите шаги 4–5, чтобы установить модели для других слоёв.
+
+7. [Экспортируйте и подключите стиль](/maps/styles/connect#react-native-sdk).
+
+</TabItem>
+</Tabs>
+
+## Свободная навигация {#free-drive-mode}
+
+В этом режиме маршрут следования отсутствует, но навигатор будет информировать о превышениях скорости, дорожных камерах, авариях и ремонтных работах.
+
+Чтобы запустить навигатор в этом режиме, нужно вызвать метод [startFreeRoam()](/react-native/sdk/reference/stable/class#navigation-manager/start-free-roam) без параметров.
+
+```tsx
+navigationManager.startFreeRoam();
+```
+
+Параметры предзагрузки данных для режима свободной навигации доступны через свойство [freeRoamSettings](/react-native/sdk/reference/stable/class#navigation-manager/free-roam-settings).
+
+```tsx
+navigationManager.freeRoamSettings.prefetchRadiusMeters = 3000;
+navigationManager.freeRoamSettings.onRoutePrefetchRadiusMeters = 1000;
+```
+
+## Ведение по маршруту {#turn-by-turn-mode}
+
+В этом режиме на карте будет построен маршрут от текущего местоположения до указанной точки назначения, и пользователь будет получать инструкции по мере движения.
+
+Чтобы запустить навигатор в этом режиме, нужно вызвать метод [start()](/react-native/sdk/reference/stable/class#navigation-manager/start) и указать объект [RouteBuildOptions](/react-native/sdk/reference/stable/struct#route-build-options): координаты точки назначения и настройки маршрута. Маршрут будет построен от текущего местоположения.
+
+```tsx
+import { RouteSearchOptions } from '@2gis/dgis-mobile-sdk-full';
+const finishPoint = {
+  coordinates: { latitude: 55.7601, longitude: 37.6187 },
+};
+const routeBuildOptions = {
+  finishPoint,
+  routeSearchOptions: RouteSearchOptions.car({}),
+};
+navigationManager.start(routeBuildOptions, null);
+```
+
+Если маршрут подготовлен заранее (см. детали в разделе [Маршруты](/react-native/sdk/examples/routing)), вы можете передать его вторым аргументом при вызове метода `start()` в виде объекта [TrafficRoute](/react-native/sdk/reference/stable/class#traffic-route).В таком случае навигатор начнёт ведение по указанному маршруту.
+
+```tsx
+navigationManager.start(routeBuildOptions, trafficRoute);
+```
+
+## Симуляция ведения по маршруту {#simulation}
+
+В этом режиме навигатор не будет отслеживать реальное местоположение устройства, а запустит симулированное движение по указанному маршруту. Режим удобно использовать для отладки.
+
+Чтобы запустить навигатор в режиме симуляции, нужно вызвать метод [startSimulation()](/react-native/sdk/reference/stable/class#navigation-manager/start-simulation), указав готовый маршрут ([TrafficRoute](/react-native/sdk/reference/stable/class#traffic-route)) и его настройки ([RouteBuildOptions](/react-native/sdk/reference/stable/struct#route-build-options)).
+
+Скорость движения можно изменить с помощью свойства [SimulationSettings.speedMode](/react-native/sdk/reference/stable/class#simulation-settings) (метры в секунду).
+
+```tsx
+import { SimulationSpeedMode } from '@2gis/dgis-mobile-sdk-full';
+navigationManager.simulationSettings.speedMode = SimulationSpeedMode.speed({
+  speed: 16.7,
+});
+navigationManager.startSimulation(routeBuildOptions, trafficRoute);
+```
+
+Остановить навигацию или симуляцию можно методом `stop()`:
+
+```tsx
+navigationManager.stop();
+```
+
+## Навигация внутри зданий {#indoor-navigation}
+
+<img src="/img/mobile-sdk/first_indoor_ru.png" width="200" /> <img src="/img/mobile-sdk/secoond_indoor_ru.png" width="200" /> <img src="/img/mobile-sdk/third_indoor_ru.png" width="200" />
+
+SDK предоставляет возможность строить маршруты внутри некоторых зданий, для которых существуют этажные планы. Например, можно проложить маршрут до конкретного магазина в торговом центре, составить сложный маршрут между несколькими точками и т. д.
+
+Этот тип навигации включен в набор стандартной поставки Full SDK, однако имеет ряд ограничений:
+
+* Может быть активирован только в режиме пешеходной навигации.
+* Из-за особенностей работы современных систем позиционирования возможности определения позиции внутри зданий сильно ограничены. Когда система определит, что устройство попало в пределы здания, слежение за геопозицией и ее отображение отключится, оставив построенный маршрут и рекомендации по проходу.
+
+### Создание маршрута
+
+Создание маршрута происходит по принципам, описанным в разделе [Ведение по маршруту](#turn-by-turn-mode) с несколькими важными дополнениями. При создании конечной точки маршрута [RouteSearchPoint](/react-native/sdk/reference/stable/struct#route-search-point) обязательно указать параметры `objectId` и `levelId`.
+
+```tsx
+import { RouteSearchOptions } from '@2gis/dgis-mobile-sdk-full';
+
+const routeBuildOptions = {
+  finishPoint: {
+    coordinates: { latitude: 55.757670, longitude: 37.660160 },
+    objectId: dgisMapObject.id, // Можно получить из DgisMapObject
+    levelId, // Идентификатор этажного плана выбранного объекта
+  },
+  // Параметры поиска должны иметь тип PedestrianRouteSearchOptions
+  routeSearchOptions: RouteSearchOptions.pedestrian({
+    useIndoor: true,
+  }),
+};
+```
+
+### Переход в режим навигации внутри здания
+
+Чтобы определить, когда наступает переход в режим навигации внутри здания, можно пользоваться стандартными возможностями SDK, а именно подпиской на канал [indoorChannel](/react-native/sdk/reference/stable/class#indoor-detector/indoor-channel). Этот канал можно получить из [NavigationManager.indoorDetector](/react-native/sdk/reference/stable/class#navigation-manager/indoor-detector).
+
+## Альтернативные маршруты {#alternative-routes}
+
+Во время движения по автомобильному маршруту навигатор периодически ищет другие способы доехать до финишной точки. При поиске альтернативных маршрутов учитываются все заданные параметры маршрута и промежуточные точки (кроме тех, которые пользователь уже посетил). Интервал поиска составляет 1 минуту и не может быть изменён.
+
+Альтернативный маршрут отображается на карте, когда развилка для съезда на него приближается по ходу движения, но при этом у пользователя остается достаточно времени на принятие решения.
+
+Альтернативный маршрут показывается на карте в виде линии с бабликом, на котором показана разница во времени движения: сколько времени сэкономит или потеряет пользователь, если перейдёт на альтернативный маршрут. Для перехода на этот маршрут пользователь может нажать на линию маршрута на экране или просто свернуть на развилке на альтернативный маршрут. Если на развилке пользователь продолжает движение по основному маршруту, альтернативный маршрут исчезает с карты.
+
+Чтобы начать ведение по альтернативному маршруту, используйте [AlternativeRouteSelector](/react-native/sdk/reference/stable/class#alternative-route-selector):
+
+```tsx
+navigationManager.alternativeRouteSelector.selectAlternativeRoute(
+  alternativeRoute,
+);
+```
+
+### «Маршрут лучше»
+
+Среди альтернативных маршрутов может быть выделен особый тип «маршрут лучше», если маршрут соответствует следующим критериям:
+
+* Ожидаемая длительность движения по «маршруту лучше» должна быть существенно меньше, чем по оставшейся части основного маршрута. Разница по умолчанию — 5 минут.
+* «Маршрут лучше» должен существенно отличаться от основного маршрута по геометрии (по дорогам, через которые он проходит). По умолчанию разница в длине отличающихся рёбер маршрута — 500 метров.
+
+Если среди обнаруженных альтернативных маршрутов находится «маршрут лучше», на карте дополнительно отображается отдельный UI-элемент, при нажатии на который пользователь может перейти на движение по «маршруту лучше» или явно отказаться от него. Этот элемент исчезает с экрана через определённое время (по умолчанию 30 секунд), но линия маршрута продолжает отображаться на карте до проезда развилки.
+
+В один и тот же момент времени только один маршрут может быть предложен пользователю как «маршрут лучше». Поиск нового «маршрута лучше» начинается либо после явного отказа пользователя от предыдущего (при нажатии на UI-элемент), либо после проезда развилки с ним.
+
+Канал `betterRouteChannel` сообщает о найденном маршруте лучше. Ответ пользователя отправляется через `betterRouteResponse()`.
+
+```tsx
+import { BetterRouteResponse } from '@2gis/dgis-mobile-sdk-full';
+const connection = navigationManager.uiModel.betterRouteChannel.subscribe(
+  (info) => {
+    if (info !== null) {
+      navigationManager.uiModel.betterRouteResponse(BetterRouteResponse.Accept);
+    }
+  },
+);
+```
+
+### Настройки поиска альтернативных маршрутов
+
+Чтобы изменить параметры поиска альтернативных маршрутов, используйте свойство [alternativeRoutesProviderSettings](/react-native/sdk/reference/stable/class#navigation-manager/alternative-routes-provider-settings).
+
+Например, чтобы отключить поиск альтернативных маршрутов и «маршрута лучше», используйте параметры `alternativeRoutesEnabled` и `betterRouteEnabled` соответственно:
+
+```tsx
+navigationManager.alternativeRoutesProviderSettings.alternativeRoutesEnabled =
+false;
+navigationManager.alternativeRoutesProviderSettings.betterRouteEnabled = false;
+```
+
+Чтобы изменить задержку перед началом поиска альтернативных маршрутов, используйте свойство `routeSearchDelay`. Чтобы изменить порог времени, при котором альтернативный маршрут считается «маршрутом лучше», используйте свойство `betterRouteTimeCostThreshold`:
+
+```tsx
+import { Duration } from '@2gis/dgis-mobile-sdk-full';
+const settings = navigationManager.alternativeRoutesProviderSettings;
+settings.routeSearchDelay = Duration.ofSeconds(20);
+settings.betterRouteTimeCostThreshold = Duration.ofSeconds(120);
+```
+
+## Динамическая информация о маршруте {#dynamic-route-data}
+
+В процессе навигации вы можете получать динамическую информацию о маршруте через свойство `uiModel` в [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager) и отображать её в UI навигатора. В классе [Model](/react-native/sdk/reference/stable/class#model) представлены следующие параметры:
+
+* состояние навигатора (`state` и `stateChannel`);
+* текущая геопозиция, с которой работает навигатор (`location` и `locationChannel`);
+* флаг использования текущей геопозиции для навигации (`locationAvailable` и `locationAvailableChannel`);
+* информация о маршруте с манёврами (`route` и `routeChannel`);
+* дорожные события и пробочные данные на маршруте (`dynamicRouteInfo` и `dynamicRouteInfoChannel`);
+* текущая позиция пользователя на маршруте (`routePosition` и `routePositionChannel`);
+* флаг превышения скорости (`exceedingMaxSpeedLimit` и `exceedingMaxSpeedLimitChannel`);
+* информация о найденном «маршруте лучше» (`betterRoute` и `betterRouteChannel`).
+
+Информация о маршруте в [Model](/react-native/sdk/reference/stable/class#model) изменяется динамически относительно текущей позиции пользователя на маршруте. Чтобы получать актуальную позицию, подпишитесь на канал [routePositionChannel](/react-native/sdk/reference/stable/class#model/route-position-channel) и затем используйте это значение для получения других данных о маршруте. Подробнее о работе с каналами см. в разделе [Потоки значений](/react-native/sdk/examples/base#data-channels).
+
+Например, получите следующую информацию:
+
+* Текущую позицию пользователя на маршруте ([routePosition](/react-native/sdk/reference/stable/class#model/route-position)):
+
+  ```tsx
+  const positionConnection =
+    navigationManager.uiModel.routePositionChannel.subscribe((routePosition) => {
+      if (routePosition !== null) {
+        console.log('Route position:', routePosition);
+      }
+    });
+  ```
+
+* Дорожные события и данные о пробках ([dynamicRouteInfo](/react-native/sdk/reference/stable/class#model/dynamic-route-info)). Данные о дорожных событиях хранятся в контейнере [RoadEventRouteAttribute](/react-native/sdk/reference/stable/class#road-event-route-attribute), откуда элемент можно получить по позиции на маршруте.
+
+  Например, чтобы получить следующее ближайшее дорожное событие на маршруте:
+
+  ```tsx
+  const roadEventConnection =
+    navigationManager.uiModel.routePositionChannel.subscribe((routePosition) => {
+      if (routePosition !== null) {
+        const dynamicInfo = navigationManager.uiModel.dynamicRouteInfo;
+        const nearestEvent =
+          dynamicInfo.roadEvents.findNearForward(routePosition);
+        console.log('Nearest road event:', nearestEvent);
+      }
+    });
+  ```
+
+* Текущее состояние навигатора. Вы можете получать его через подписку на канал [stateChannel](/react-native/sdk/reference/stable/class#model/state-channel) или отдельно ([state](/react-native/sdk/reference/stable/class#model/state)):
+
+  ```tsx
+  const currentState = navigationManager.uiModel.state;
+  ```
+
+  ```tsx
+  const navigationStateConnection =
+    navigationManager.uiModel.stateChannel.subscribe((state) => {
+      console.log('Navigation state:', state);
+    });
+  ```
+
+  Навигатор может находиться в одном из следующих состояний [State](/react-native/sdk/reference/stable/enumeration#state):
+
+  * `Disabled` — неактивен (начальное состояние);
+  * `Navigation` — в режиме ведения по маршруту;
+  * `RouteSearch` — в поиске нового маршрута;
+  * `Finished` — завершил ведение по маршруту (конечная точка достигнута).
+
+Сохраняйте ссылки на созданные подписки, пока они нужны. Когда подписки больше не нужны, вызовите `disconnect()`:
+
+```tsx
+positionConnection.disconnect();
+roadEventConnection.disconnect();
+navigationStateConnection.disconnect();
+```
+
+Период обновления динамической информации задаётся через `dynamicRouteInfoSettings`:
+
+```tsx
+import { Duration } from '@2gis/dgis-mobile-sdk-full';
+
+navigationManager.dynamicRouteInfoSettings.updatePeriod =
+  Duration.ofSeconds(30);
+```
+
+## Звуковые оповещения {#sound-notifications}
+
+Вы можете настроить звуковые оповещения в навигаторе:
+
+* Установить уровень громкости через параметр `volume` класса [AudioSettings](/react-native/sdk/reference/stable/class#audio-settings). Получите настройки методом [AudioSettings.get()](/react-native/sdk/reference/stable/class#audio-settings/get). Если аудиодрайвер недоступен, метод вернёт `null`:
+
+  ```tsx
+  import { AudioSettings } from '@2gis/dgis-mobile-sdk-full';
+
+  const audioSettings = AudioSettings.get(context);
+  if (audioSettings === null) {
+    throw new Error('Audio driver is unavailable');
+  }
+  audioSettings.volume = 10; // Значение от 0 до 100
+  ```
+
+* Отключить звук через параметр `mute` класса [AudioSettings](/react-native/sdk/reference/stable/class#audio-settings):
+
+  ```tsx
+  import { AudioSettings } from '@2gis/dgis-mobile-sdk-full';
+
+  const audioSettings = AudioSettings.get(context);
+  if (audioSettings === null) {
+    throw new Error('Audio driver is unavailable');
+  }
+  audioSettings.mute = true;
+  ```
+
+* Указать категории звуковых оповещений через параметр `enabledSoundCategories` класса [SoundNotificationSettings](/react-native/sdk/reference/stable/class#sound-notification-settings). Настройки доступны в свойстве `soundNotificationSettings` объекта [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager).
+
+  Примеры категорий событий: дорожные работы (`RoadWorks`), платные дороги (`Tolls`), препятствия (`Obstacles`) и другие (см. полный список в [SoundCategory](/react-native/sdk/reference/stable/enumeration#sound-category)).
+
+  По умолчанию все категории оповещений включены. Чтобы включить оповещения только для определённых событий, укажите их:
+
+  ```tsx
+  import { EnumSet, SoundCategory } from '@2gis/dgis-mobile-sdk-full';
+
+  const soundSettings = navigationManager.soundNotificationSettings;
+  soundSettings.enabledSoundCategories = EnumSet.of(
+    SoundCategory,
+    SoundCategory.CrossroadCameras,
+    SoundCategory.AverageSpeedCameras,
+    SoundCategory.RoadWorks,
+    SoundCategory.Tolls,
+    SoundCategory.Obstacles,
+  );
+  ```
+
+* По умолчанию язык озвучки навигатора зависит от [языка приложения](/react-native/sdk/start#application-language). Вы можете установить язык звуковых оповещений только для навигатора. Получите список голосовых пакетов через [VoiceManager.instance()](/react-native/sdk/reference/stable/class#voice-manager/instance), выберите [Voice](/react-native/sdk/reference/stable/class#voice) с нужным языком, запустите его установку и передайте объект [NavigationVoice](/react-native/sdk/reference/stable/class#navigation-voice) в свойство `voice` класса [VoiceSelector](/react-native/sdk/reference/stable/class#voice-selector). Он доступен в свойстве `voiceSelector` объекта [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager).
+
+  Пример установки звуковых оповещений на английском языке:
+
+  ```tsx
+  import { useEffect } from 'react';
+  import { VoiceManager } from '@2gis/dgis-mobile-sdk-full';
+  ```
+
+  Внутри React-компонента добавьте эффект, который дождётся готовности голосового пакета.
+
+  ```tsx
+  useEffect(() => {
+    const voices = VoiceManager.instance(context).voices;
+    const voice = voices.find((voice) => voice.language === 'en');
+    if (voice === undefined) {
+      console.warn('English voice package is unavailable');
+      return;
+    }
+
+    const connection = voice.infoChannel.subscribe((info) => {
+      if (info.installed && !info.incomplete && info.compatible) {
+        navigationManager.voiceSelector.voice = voice.navigationVoice;
+        connection.disconnect();
+      } else if (info.error !== null) {
+        console.warn('Voice installation error:', info.error);
+      }
+    });
+
+    const { installed, incomplete, compatible } = voice.info;
+    if (!installed || incomplete || !compatible) {
+      voice.install();
+    }
+
+    return () => connection.disconnect();
+  }, [context, navigationManager]);
+  ```
+
+  Список доступных языков (значений параметра `language`) см. в разделе [Язык приложения](/react-native/sdk/start#application-language).
+
+Чтобы отключить голосовой пакет для текущей сессии, установите `voice` в `null`:
+
+```tsx
+navigationManager.voiceSelector.voice = null;
+```
+
+## Завершение работы с экраном навигации {#cleanup}
+
+Когда экран навигации закрывается, остановите ведение, отключите созданные подписки и удалите карту из менеджера. Метод `destroy()` вызывать не нужно.
+
+```tsx
+navigationManager.stop();
+stateConnection.disconnect();
+navigationManager.mapManager.removeMap(map);
+```
+
+Готовый интерфейс поверх карты можно подключить через [NavigationView](/react-native/sdk/examples/controls#navigation).

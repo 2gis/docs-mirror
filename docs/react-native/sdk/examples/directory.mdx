@@ -28,14 +28,13 @@ sidebar: reactnativesdk
 Для поиска объектов в справочнике создайте объект [SearchManager](/react-native/sdk/reference/stable/class#search-manager) и вызовите один из методов, который определяет режим работы справочника:
 
 * [SearchManager.createOnlineManager()](/react-native/sdk/reference/stable/class#search-manager/create-online-manager) — создаёт онлайн-справочник.
-* `SearchManager.createOfflineManager()` — создаёт офлайн-справочник, работающий только с предзагруженными данными. Метод доступен в Full-версии SDK.
-* `SearchManager.createSmartManager()` — создаёт комбинированный справочник, работающий с онлайн-данными при наличии сети и с предзагруженными данными при отсутствии сети. Метод доступен в Full-версии SDK.
+* [SearchManager.createOfflineManager()](/react-native/sdk/reference/stable/class#search-manager/create-offline-manager) — создаёт офлайн-справочник, работающий только с предзагруженными данными. Метод доступен в Full-версии SDK.
+* [SearchManager.createSmartManager()](/react-native/sdk/reference/stable/class#search-manager/create-smart-manager) — создаёт комбинированный справочник, работающий с онлайн-данными при наличии сети и с предзагруженными данными при отсутствии сети. Метод доступен в Full-версии SDK.
 
 Пример создания поисковика с онлайн-справочником:
 
 ```tsx
 import { SearchManager } from '@2gis/dgis-mobile-sdk-full';
-
 const onlineSearchManager = SearchManager.createOnlineManager(context);
 ```
 
@@ -86,21 +85,16 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 
   ```tsx
   import {
-    DirectoryFilter,
-    IsOpenNow,
     SearchQueryBuilder,
     SortingType,
     WorkTimeFilter,
   } from '@2gis/dgis-mobile-sdk-full';
-
-  const filter = new DirectoryFilter({
-    workTime: WorkTimeFilter.isOpenNow(new IsOpenNow({})),
+  const filter = {
+    workTime: WorkTimeFilter.isOpenNow({}),
     dynamic: [],
-  });
-
-  const searchQuery = SearchQueryBuilder.fromQueryText(
-    'рестораны итальянской кухни в Пресненском районе Москвы',
-  )
+  };
+  const searchQuery = new SearchQueryBuilder()
+    .setQueryText('рестораны итальянской кухни в Пресненском районе Москвы')
     .setDirectoryFilter(filter)
     .setSortingType(SortingType.ByRating)
     .setPageSize(10)
@@ -111,24 +105,21 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 
   ```tsx
   import {
-    GeoPoint,
-    Latitude,
-    Longitude,
-    Meter,
     ObjectType,
+    PointGeometry,
     SearchQueryBuilder,
     SortingType,
   } from '@2gis/dgis-mobile-sdk-full';
-
-  const searchQuery = SearchQueryBuilder.fromQueryText('Парковки')
+  const searchQuery = new SearchQueryBuilder()
+    .setQueryText('Парковки')
     .setAllowedResultTypes([ObjectType.Parking])
-    .setGeoPoint(
-      new GeoPoint({
-        latitude: new Latitude({ value: 59.936 }),
-        longitude: new Longitude({ value: 30.351 }),
+    .setRestrictionGeometry(
+      PointGeometry.fromGeoPoint({
+        latitude: 59.936,
+        longitude: 30.351,
       }),
     )
-    .setRadius(new Meter({ value: 1000 }))
+    .setRadius(1000)
     .setSortingType(SortingType.ByDistance)
     .build();
   ```
@@ -137,34 +128,20 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 
   ```tsx
   import {
-    GeoPoint,
-    Latitude,
-    Longitude,
     ObjectType,
     PolygonGeometry,
     SearchQueryBuilder,
   } from '@2gis/dgis-mobile-sdk-full';
-
-  const point = (latitude: number, longitude: number) =>
-    new GeoPoint({
-      latitude: new Latitude({ value: latitude }),
-      longitude: new Longitude({ value: longitude }),
-    });
-
+  const point = (latitude: number, longitude: number) => ({
+    latitude: latitude,
+    longitude: longitude,
+  });
   const polygon = new PolygonGeometry([
-    [
-      point(55.7, 37.5),
-      point(55.8, 37.5),
-      point(55.8, 37.7),
-      point(55.7, 37.7),
-    ],
+    [point(55.7, 37.5), point(55.8, 37.5), point(55.8, 37.7), point(55.7, 37.7)],
   ]);
-
-  const searchQuery = SearchQueryBuilder.fromQueryText('название города')
-    .setAllowedResultTypes([
-      ObjectType.AdmDivCity,
-      ObjectType.AdmDivSettlement,
-    ])
+  const searchQuery = new SearchQueryBuilder()
+    .setQueryText('название города')
+    .setAllowedResultTypes([ObjectType.AdmDivCity, ObjectType.AdmDivSettlement])
     .setRestrictionGeometry(polygon)
     .build();
   ```
@@ -172,26 +149,17 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 * Найти все объекты, которые оказывают услуги печати документов, в области интереса:
 
   ```tsx
-  import {
-    GeoPoint,
-    GeoRect,
-    Latitude,
-    Longitude,
-    SearchQueryBuilder,
-  } from '@2gis/dgis-mobile-sdk-full';
-
-  const point = (latitude: number, longitude: number) =>
-    new GeoPoint({
-      latitude: new Latitude({ value: latitude }),
-      longitude: new Longitude({ value: longitude }),
-    });
-
-  const areaOfInterest = new GeoRect({
+  import { SearchQueryBuilder } from '@2gis/dgis-mobile-sdk-full';
+  const point = (latitude: number, longitude: number) => ({
+    latitude: latitude,
+    longitude: longitude,
+  });
+  const areaOfInterest = {
     southWestPoint: point(59.931, 30.344),
     northEastPoint: point(59.936, 30.351),
-  });
-
-  const searchQuery = SearchQueryBuilder.fromQueryText('печать документов')
+  };
+  const searchQuery = new SearchQueryBuilder()
+    .setQueryText('печать документов')
     .setAreaOfInterest(areaOfInterest)
     .build();
   ```
@@ -199,14 +167,9 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 * Найти все компании по адресу «Новосибирск, площадь Карла Маркса, 7»:
 
   ```tsx
-  import {
-    ObjectType,
-    SearchQueryBuilder,
-  } from '@2gis/dgis-mobile-sdk-full';
-
-  const searchQuery = SearchQueryBuilder.fromQueryText(
-    'Новосибирск, площадь Карла Маркса, 7',
-  )
+  import { ObjectType, SearchQueryBuilder } from '@2gis/dgis-mobile-sdk-full';
+  const searchQuery = new SearchQueryBuilder()
+    .setQueryText('Новосибирск, площадь Карла Маркса, 7')
     .setAllowedResultTypes([ObjectType.Branch])
     .setPageSize(10)
     .build();
@@ -215,26 +178,22 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 * Найти все филиалы компании по известному идентификатору:
 
   ```tsx
-  import { OrgId, SearchQueryBuilder } from '@2gis/dgis-mobile-sdk-full';
-
+  import { SearchQueryBuilder } from '@2gis/dgis-mobile-sdk-full';
   const id = 4504136498310300n;
-
-  const searchQuery = SearchQueryBuilder.fromOrgId(
-    new OrgId({ value: id }),
-  ).build();
+  const searchQuery = new SearchQueryBuilder()
+    .setOrgId(id)
+    .build();
   ```
 
 * Найти конкретный объект по известному идентификатору:
 
   ```tsx
-  const future = searchManager.searchById('70000001006378335');
-
+  const future = searchManager.searchByIds(['70000001006378335']);
   future.onComplete(
-    object => {
-      console.log(object?.title);
-      future.destroy();
+    (objects) => {
+      console.log(objects[0]?.title);
     },
-    error => {
+    (error) => {
       console.warn(error);
     },
   );
@@ -248,7 +207,7 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 
 Чтобы получить координаты объекта по его адресу, сформируйте поисковый запрос, указав следующие данные:
 
-* Адрес в текстовом запросе с помощью метода [fromQueryText()](/react-native/sdk/reference/stable/class#search-query-builder/from-query-text).
+* Адрес в текстовом запросе с помощью метода [setQueryText()](/react-native/sdk/reference/stable/class#search-query-builder/set-query-text).
 
   Для более точных результатов укажите в тексте город (посёлок, деревню), где выполняется поиск. Название небольшого населённого пункта (например, деревни) рекомендуется указывать вместе с названием области и другими объединениями, к которым он относится (например, сельским или городским поселением).
 
@@ -258,7 +217,8 @@ const onlineSearchManager = SearchManager.createOnlineManager(context);
 Например, чтобы получить координаты здания по адресу «Москва, ул. Тверская 19а»:
 
 ```tsx
-const geocodingQuery = SearchQueryBuilder.fromQueryText('Москва, Тверская 19а')
+const geocodingQuery = new SearchQueryBuilder()
+  .setQueryText('Москва, Тверская 19а')
   .setAreaOfInterest(visibleRect)
   .build();
 ```
@@ -266,12 +226,11 @@ const geocodingQuery = SearchQueryBuilder.fromQueryText('Москва, Твер�
 В [результате поиска](#get-search-results) вы получите объект справочника [DirectoryObject](/react-native/sdk/reference/stable/class#directory-object). Координаты объекта будут представлены в поле `markerPosition` в виде объекта [GeoPointWithElevation](/react-native/sdk/reference/stable/struct#geo-point-with-elevation). Пример:
 
 ```text
-markerPosition:
-  GeoPointWithElevation {
-    latitude: Latitude { value: 55.7659 },
-    longitude: Longitude { value: 37.602827 },
-    elevation: Elevation { value: 18 },
-  },
+markerPosition: {
+  latitude: 55.7659,
+  longitude: 37.602827,
+  elevation: 18,
+}
 ```
 
 Подробнее о другой информации в результатах поиска см. в разделе [Структура данных объекта](#object-data-structure).
@@ -282,22 +241,13 @@ markerPosition:
 Используйте метод [setRestrictionGeometry()](/react-native/sdk/reference/stable/class#search-query-builder/set-restriction-geometry) и объект [PointGeometry](/react-native/sdk/reference/stable/class#point-geometry):
 
 ```tsx
-import {
-  GeoPoint,
-  Latitude,
-  Longitude,
-  PointGeometry,
-  SearchQueryBuilder,
-} from '@2gis/dgis-mobile-sdk-full';
-
+import { PointGeometry, SearchQueryBuilder } from '@2gis/dgis-mobile-sdk-full';
 const searchQuery = new SearchQueryBuilder()
   .setRestrictionGeometry(
-    new PointGeometry(
-      new GeoPoint({
-        latitude: new Latitude({ value: 55.7659 }),
-        longitude: new Longitude({ value: 37.602827 }),
-      }),
-    ),
+    PointGeometry.fromGeoPoint({
+      latitude: 55.7659,
+      longitude: 37.602827,
+    }),
   )
   .build();
 ```
@@ -305,30 +255,35 @@ const searchQuery = new SearchQueryBuilder()
 В [результате поиска](#get-search-results) вы получите объекты справочника [DirectoryObject](/react-native/sdk/reference/stable/class#directory-object). Адрес каждого объекта будет представлен в поле `address` в виде объекта [Address](/react-native/sdk/reference/stable/struct#address). Пример:
 
 ```tsx
-address:
-    Address(
-        drillDown: [
-        AddressAdmDiv(type: 'country', name: 'Россия'),
-        AddressAdmDiv(type: 'region', name: 'Москва'),
-        AddressAdmDiv(type: 'city', name: 'Москва'),
-        AddressAdmDiv(type: 'district', name: 'Тверской'),
-        ],
-        components: [
-        AddressComponent(
-            AddressStreet(
-            street: 'Тверская улица',
-            number: '19а',
-            fiasCode: null,
-            ),
-        ),
-        ],
-        buildingName: null,
-        buildingId: BuildingId(value: 4504235282747324),
-        postCode: '125009',
-        buildingCode: null,
+import {
+  Address,
+  AddressAdmDiv,
+  AddressComponent,
+  AddressStreet,
+} from '@2gis/dgis-mobile-sdk-full';
+const address: Address = Address.create({
+  drillDown: [
+    AddressAdmDiv.create({ type: 'country', name: 'Россия' }),
+    AddressAdmDiv.create({ type: 'region', name: 'Москва' }),
+    AddressAdmDiv.create({ type: 'city', name: 'Москва' }),
+    AddressAdmDiv.create({ type: 'district', name: 'Тверской' }),
+  ],
+  components: [
+    AddressComponent.streetAddress(
+      AddressStreet.create({
+        street: 'Тверская улица',
+        number: '19а',
         fiasCode: null,
-        addressComment: '1-2 этаж',
+      }),
     ),
+  ],
+  buildingName: null,
+  buildingId: 4504235282747324n,
+  postCode: '125009',
+  buildingCode: null,
+  fiasCode: null,
+  addressComment: '1-2 этаж',
+});
 ```
 
 Подробнее о другой информации в результатах поиска см. в разделе [Структура данных объекта](#object-data-structure).
@@ -339,27 +294,23 @@ address:
 
 ```tsx
 import {
-  GeoPoint,
-  Latitude,
-  Longitude,
-  Meter,
   ObjectType,
+  PointGeometry,
   SearchQueryBuilder,
   SortingType,
 } from '@2gis/dgis-mobile-sdk-full';
-
-const searchQuery = SearchQueryBuilder.fromQueryText('Парковки')
+const searchQuery = new SearchQueryBuilder()
+  .setQueryText('Парковки')
   .setAllowedResultTypes([ObjectType.Parking])
-  .setGeoPoint(
-    new GeoPoint({
-      latitude: new Latitude({ value: 59.936 }),
-      longitude: new Longitude({ value: 30.351 }),
+  .setRestrictionGeometry(
+    PointGeometry.fromGeoPoint({
+      latitude: 59.936,
+      longitude: 30.351,
     }),
   )
-  .setRadius(new Meter({ value: 1000 }))
+  .setRadius(1000)
   .setSortingType(SortingType.ByDistance)
   .build();
-
 const searchQueryUpdated = SearchQueryBuilder.fromQuery(searchQuery)
   .setSortingType(SortingType.ByRating)
   .build();
@@ -373,19 +324,15 @@ const searchQueryUpdated = SearchQueryBuilder.fromQuery(searchQuery)
 
 ```tsx
 const future = searchManager.search(textQuery);
-
 future.onComplete(
-  result => {
+  (result) => {
     const firstPage = result.firstPage;
     const objects = firstPage?.items ?? [];
-
-    objects.forEach(object => {
+    objects.forEach((object) => {
       console.log(object.title, object.subtitle);
     });
-
-    future.destroy();
   },
-  error => {
+  (error) => {
     console.warn(error);
   },
 );
@@ -395,13 +342,11 @@ future.onComplete(
 
 ```tsx
 const nextPageFuture = firstPage.fetchNextPage();
-
 nextPageFuture.onComplete(
-  page => {
+  (page) => {
     console.log(page?.items ?? []);
-    nextPageFuture.destroy();
   },
-  error => {
+  (error) => {
     console.warn(error);
   },
 );
@@ -421,58 +366,33 @@ import {
   ImageLoader,
   MapObjectManager,
   Marker,
-  MarkerOptions,
-  type ItemMarkerInfo,
   type Map,
   type SearchResult,
 } from '@2gis/dgis-mobile-sdk-full';
-
 async function displaySearchResultMarkers(
   map: Map,
   searchResult: SearchResult,
 ) {
-  // Получить данные для маркеров из результатов поиска
-  const markerInfosFuture = searchResult.itemMarkerInfos;
-  const markerInfos = await new Promise<ItemMarkerInfo[] | null>(
-    (resolve, reject) => {
-      markerInfosFuture.onComplete(
-        result => {
-          markerInfosFuture.destroy();
-          resolve(result);
-        },
-        error => {
-          reject(error);
-        },
-      );
-    },
-  );
-
+  const markerInfos = await searchResult.itemMarkerInfos.toPromise();
   if (markerInfos === null) {
     return;
   }
-
   // Загрузить иконку маркера
   const imageLoader = new ImageLoader(context);
-  const icon = await imageLoader.loadPngFromAsset(
-    'map/marker.png',
-    48,
-    48,
-  );
-
+  const icon = await imageLoader.loadPngFromAsset('map/marker.png', 48, 48);
   // Подготовить список маркеров
   const markers = markerInfos.map(
-    itemMarkerInfo =>
-      new Marker(
-        new MarkerOptions({
-          position: itemMarkerInfo.geoPoint,
-          icon,
-        }),
-      ),
+    (itemMarkerInfo) =>
+      new Marker({
+        position: itemMarkerInfo.geoPoint,
+        icon,
+      }),
   );
-
   // Создать менеджер объектов и добавить маркеры на карту
   const mapObjectManager = new MapObjectManager(map, null);
   mapObjectManager.addObjects(markers);
+  // Сохраните менеджер, пока маркеры нужны на карте.
+  return mapObjectManager;
 }
 ```
 
@@ -502,7 +422,7 @@ async function displaySearchResultMarkers(
 
   * Координаты для размещения маркера на карте (`markerPosition`).
   * Полный адрес объекта (`address`). Некоторые компоненты адреса доступны только по запросу: см. описание объекта [Address](/react-native/sdk/reference/stable/struct#address).
-  * (Данные по запросу) Информация об этаже здания, на котором расположен объект (`levelId` и `buildingLevels`). Актуально для компаний, которые расположены на определённом этаже многоэтажного здания.
+  * (Данные по запросу) Информация об этаже здания, на котором расположен объект (`levelId` и `buildingInfo.buildingLevels`). Актуально для компаний, которые расположены на определённом этаже многоэтажного здания.
   * (Данные по запросу) Информация о входах в объект (`entrances`) с координатами и другими данными. Актуально как для компаний и зданий, так и для других объектов с физически обозначенными входами (например, парков).
   * (Данные по запросу) Дополнительная информация для уточнения адреса (`titleAddition`). Например, номер подъезда или номер квартиры.
 
@@ -536,17 +456,22 @@ async function displaySearchResultMarkers(
 Пример наполнения поля `group` с одним связанным объектом:
 
 ```tsx
-group: [
-    GroupItem(
-    id: DgisObjectId(objectId: 70030076538159915, entranceId: 0),
-    type: ObjectType.attraction,
-    ),
-],
+import {
+  GroupItem,
+  DgisObjectId,
+  ObjectType,
+} from '@2gis/dgis-mobile-sdk-full';
+const group: GroupItem[] = [
+  GroupItem.create({
+    id: DgisObjectId.create({ objectId: 70030076538159915n, entranceId: 0n }),
+    type: ObjectType.Attraction,
+  }),
+];
 ```
 
 #### Примеры
 
-Ниже представлены примеры [DirectoryObject](/react-native/sdk/reference/stable/struct#directory-object) разных типов объектов справочника.
+Ниже показаны данные, которые могут содержаться в [DirectoryObject](/react-native/sdk/reference/stable/class#directory-object) разных типов. Сам `DirectoryObject` возвращает поисковик; эти литералы иллюстрируют его поля и не создают нативный объект справочника.
 
 * Филиал организации:
 
@@ -554,155 +479,223 @@ group: [
   <summary><code>DirectoryObject</code></summary>
 
   ```tsx
-  // Тип объекта — организация
-  types: [ObjectType.branch],
-  // Название организации
-  title: 'Шоколадница',
-  titleAddition: null,
-  // Подтип организации — кофейня
-  subtitle: 'Кофейня',
-  // ID объекта (данного филиала организации)
-  id: DgisObjectId(objectId: 4504128908451067, entranceId: 0),
-  // Координаты маркера для размещения на карте
-  markerPosition: GeoPointWithElevation(
-      latitude: Latitude(value: 55.7659),
-      longitude: Longitude(value: 37.602827),
-      elevation: Elevation(value: 18.0),
-  ),
-  // Адрес организации — Москва, ул. Тверская 19а
-  address: Address(
+  import {
+    ObjectType,
+    DgisObjectId,
+    GeoPointWithElevation,
+    Address,
+    AddressAdmDiv,
+    AddressComponent,
+    AddressStreet,
+    Duration,
+    OpeningHours,
+    WeekTimeInterval,
+    WeekTime,
+    WeekDay,
+    DayTime,
+    Reviews,
+    WorkStatus,
+    OpenStatus,
+    Opened,
+    EntranceInfo,
+    EntranceGeometry,
+    GeoPoint,
+    OrgInfo,
+    DirectoryObject,
+  } from '@2gis/dgis-mobile-sdk-full';
+  const example = {
+    // Тип объекта — организация
+    types: [ObjectType.Branch],
+    // Название организации
+    title: 'Шоколадница',
+    titleAddition: '',
+    // Подтип организации — кофейня
+    subtitle: 'Кофейня',
+    // ID объекта (данного филиала организации)
+    id: DgisObjectId.create({ objectId: 4504128908451067n, entranceId: 0n }),
+    // Координаты маркера для размещения на карте
+    markerPosition: GeoPointWithElevation.create({
+      latitude: 55.7659,
+      longitude: 37.602827,
+      elevation: 18.0,
+    }),
+    // Адрес организации — Москва, ул. Тверская 19а
+    address: Address.create({
       drillDown: [
-      AddressAdmDiv(type: 'country', name: 'Россия'),
-      AddressAdmDiv(type: 'region', name: 'Москва'),
-      AddressAdmDiv(type: 'city', name: 'Москва'),
-      AddressAdmDiv(type: 'district', name: 'Тверской'),
+        AddressAdmDiv.create({ type: 'country', name: 'Россия' }),
+        AddressAdmDiv.create({ type: 'region', name: 'Москва' }),
+        AddressAdmDiv.create({ type: 'city', name: 'Москва' }),
+        AddressAdmDiv.create({ type: 'district', name: 'Тверской' }),
       ],
       components: [
-      AddressComponent(
-          AddressStreet(
-          street: 'Тверская улица',
-          number: '19а',
-          fiasCode: null,
-          ),
-      ),
+        AddressComponent.streetAddress(
+          AddressStreet.create({
+            street: 'Тверская улица',
+            number: '19а',
+            fiasCode: null,
+          }),
+        ),
       ],
       buildingName: null,
-      buildingId: BuildingId(value: 4504235282747324),
+      buildingId: 4504235282747324n,
       postCode: '125009',
       buildingCode: null,
       fiasCode: null,
       addressComment: '1-2 этаж',
-  ),
-  attributes: [],
-  contextAttributes: [],
-  // Локальный часовой пояс — UTC+3
-  timeZoneOffset: Duration(hours: 3),
-  // Время работы филиала: понедельник-четверг с 7:00 до 23:00, пятница с 7:00 до 24:00,
-  // суббота — круглосуточно, воскресенье с 0:00 до 23:00
-  openingHours: OpeningHours(
+    }),
+    attributes: [],
+    contextAttributes: [],
+    // Локальный часовой пояс — UTC+3
+    timeZoneOffset: Duration.ofSeconds(10800),
+    // Время работы филиала: понедельник-четверг с 7:00 до 23:00, пятница с 7:00 до 24:00,
+    // суббота — круглосуточно, воскресенье с 0:00 до 23:00
+    openingHours: OpeningHours.create({
+      weekClosingHours: [[], [], [], [], [], [], []],
       weekOpeningHours: [
-      [
-          WeekTimeInterval(
-          startTime: WeekTime(weekDay: WeekDay.monday, time: DayTime(hours: 7, minutes: 0)),
-          finishTime: WeekTime(weekDay: WeekDay.monday, time: DayTime(hours: 23, minutes: 0)),
-          ),
-      ],
-      [
-          WeekTimeInterval(
-          startTime: WeekTime(weekDay: WeekDay.tuesday, time: DayTime(hours: 7, minutes: 0)),
-          finishTime: WeekTime(weekDay: WeekDay.tuesday, time: DayTime(hours: 23, minutes: 0)),
-          ),
-      ],
-      [
-          WeekTimeInterval(
-          startTime: WeekTime(weekDay: WeekDay.wednesday, time: DayTime(hours: 7, minutes: 0)),
-          finishTime: WeekTime(weekDay: WeekDay.wednesday, time: DayTime(hours: 23, minutes: 0)),
-          ),
-      ],
-      [
-          WeekTimeInterval(
-          startTime: WeekTime(weekDay: WeekDay.thursday, time: DayTime(hours: 7, minutes: 0)),
-          finishTime: WeekTime(weekDay: WeekDay.thursday, time: DayTime(hours: 23, minutes: 0)),
-          ),
-      ],
-      [
-          WeekTimeInterval(
-          startTime: WeekTime(weekDay: WeekDay.friday, time: DayTime(hours: 7, minutes: 0)),
-          finishTime: WeekTime(weekDay: WeekDay.friday, time: DayTime(hours: 24, minutes: 0)),
-          ),
-      ],
-      [
-          WeekTimeInterval(
-          startTime: WeekTime(weekDay: WeekDay.saturday, time: DayTime(hours: 0, minutes: 0)),
-          finishTime: WeekTime(weekDay: WeekDay.saturday, time: DayTime(hours: 24, minutes: 0)),
-          ),
-      ],
-      [
-          WeekTimeInterval(
-          startTime: WeekTime(weekDay: WeekDay.sunday, time: DayTime(hours: 0, minutes: 0)),
-          finishTime: WeekTime(weekDay: WeekDay.sunday, time: DayTime(hours: 23, minutes: 0)),
-          ),
-      ],
+        [
+          WeekTimeInterval.create({
+            startTime: WeekTime.create({
+              weekDay: WeekDay.Monday,
+              time: DayTime.create({ hours: 7, minutes: 0 }),
+            }),
+            finishTime: WeekTime.create({
+              weekDay: WeekDay.Monday,
+              time: DayTime.create({ hours: 23, minutes: 0 }),
+            }),
+          }),
+        ],
+        [
+          WeekTimeInterval.create({
+            startTime: WeekTime.create({
+              weekDay: WeekDay.Tuesday,
+              time: DayTime.create({ hours: 7, minutes: 0 }),
+            }),
+            finishTime: WeekTime.create({
+              weekDay: WeekDay.Tuesday,
+              time: DayTime.create({ hours: 23, minutes: 0 }),
+            }),
+          }),
+        ],
+        [
+          WeekTimeInterval.create({
+            startTime: WeekTime.create({
+              weekDay: WeekDay.Wednesday,
+              time: DayTime.create({ hours: 7, minutes: 0 }),
+            }),
+            finishTime: WeekTime.create({
+              weekDay: WeekDay.Wednesday,
+              time: DayTime.create({ hours: 23, minutes: 0 }),
+            }),
+          }),
+        ],
+        [
+          WeekTimeInterval.create({
+            startTime: WeekTime.create({
+              weekDay: WeekDay.Thursday,
+              time: DayTime.create({ hours: 7, minutes: 0 }),
+            }),
+            finishTime: WeekTime.create({
+              weekDay: WeekDay.Thursday,
+              time: DayTime.create({ hours: 23, minutes: 0 }),
+            }),
+          }),
+        ],
+        [
+          WeekTimeInterval.create({
+            startTime: WeekTime.create({
+              weekDay: WeekDay.Friday,
+              time: DayTime.create({ hours: 7, minutes: 0 }),
+            }),
+            finishTime: WeekTime.create({
+              weekDay: WeekDay.Saturday,
+              time: DayTime.create({ hours: 0, minutes: 0 }),
+            }),
+          }),
+        ],
+        [
+          WeekTimeInterval.create({
+            startTime: WeekTime.create({
+              weekDay: WeekDay.Saturday,
+              time: DayTime.create({ hours: 0, minutes: 0 }),
+            }),
+            finishTime: WeekTime.create({
+              weekDay: WeekDay.Sunday,
+              time: DayTime.create({ hours: 0, minutes: 0 }),
+            }),
+          }),
+        ],
+        [
+          WeekTimeInterval.create({
+            startTime: WeekTime.create({
+              weekDay: WeekDay.Sunday,
+              time: DayTime.create({ hours: 0, minutes: 0 }),
+            }),
+            finishTime: WeekTime.create({
+              weekDay: WeekDay.Sunday,
+              time: DayTime.create({ hours: 23, minutes: 0 }),
+            }),
+          }),
+        ],
       ],
       isOpen24x7: false,
-  ),
-  contactInfos: [],
-  // Рейтинг 3.4 на основе 85 отзывов
-  reviews: Reviews(rating: 3.4, count: 85),
-  parkingInfo: null,
-  // В данный момент филиал открыт и работает до 23:00
-  workStatus: WorkStatus(
-      openStatus: OpenStatus.opened(Opened(null)),
+    }),
+    contactInfos: [],
+    // Рейтинг 3.4 на основе 85 отзывов
+    reviews: Reviews.create({ rating: 3.4, count: 85 }),
+    parkingInfo: null,
+    // В данный момент филиал открыт и работает до 23:00
+    workStatus: WorkStatus.create({
+      openStatus: OpenStatus.opened(Opened.create({ timeUntilClose: null })),
       openStatusHint: 'Открыто до 23:00',
       scheduleHint: 'Сегодня до 23:00',
       breakHint: null,
-  ),
-  levelId: null,
-  buildingLevels: null,
-  // У организации один вход
-  entrances: [
-      EntranceInfo(
-      id: DgisObjectId(objectId: 4504128908451067, entranceId: 70030076156031010),
-      buildingNumber: null,
-      porchName: null,
-      porchNumber: null,
+    }),
+    levelId: null,
+    // У организации один вход
+    entrances: [
+      EntranceInfo.create({
+        id: DgisObjectId.create({
+          objectId: 4504128908451067n,
+          entranceId: 70030076156031010n,
+        }),
+        buildingNumber: null,
+        porchName: null,
+        porchNumber: null,
+        entranceNumber: null,
       apartmentRanges: [],
-      geometry: EntranceGeometry(
+        geometry: EntranceGeometry.create({
           entrancePoints: [
-          GeoPoint(
-              latitude: Latitude(value: 55.76590646318491),
-              longitude: Longitude(value: 37.60283837242394),
-          ),
+            GeoPoint.create({
+              latitude: 55.76590646318491,
+              longitude: 37.60283837242394,
+            }),
           ],
           entrancePolylines: [
-          [
-              GeoPoint(
-              latitude: Latitude(value: 55.765971),
-              longitude: Longitude(value: 37.602949),
-              ),
-              GeoPoint(
-              latitude: Latitude(value: 55.765906),
-              longitude: Longitude(value: 37.602838),
-              ),
+            [
+              GeoPoint.create({
+                latitude: 55.765971,
+                longitude: 37.602949,
+              }),
+              GeoPoint.create({
+                latitude: 55.765906,
+                longitude: 37.602838,
+              }),
+            ],
           ],
-          ],
-      ),
-      ),
-  ],
-  chargingStation: null,
-  // Объект относится к трём категориям
-  rubricIds: [
-      RubricId(value: 162),
-      RubricId(value: 1203),
-      RubricId(value: 161),
-  ],
-  // Информация о головной организации и общем количестве филиалов
-  orgInfo: OrgInfo(
+        }),
+      }),
+    ],
+    chargingStation: null,
+    // Объект относится к трём категориям
+    rubricIds: [162n, 1203n, 161n],
+    // Информация о головной организации и общем количестве филиалов
+    orgInfo: OrgInfo.create({
       branchCount: 225,
-      id: OrgId(value: 4504136498310300),
+      id: 4504136498310300n,
       name: 'Шоколадница, кофейня',
-  ),
-  group: [],
+    }),
+    group: [],
+  } satisfies Partial<DirectoryObject>;
   ```
 
   </details>
@@ -713,119 +706,141 @@ group: [
     <summary><code>DirectoryObject</code></summary>
 
   ```tsx
-  // Тип объекта — здание
-  types: [ObjectType.building],
-  // Название объекта — адрес здания
-  title: '2-я Черногрязская улица, 1',
-  titleAddition: null,
-  // Подтип объекта — жилой дом
-  subtitle: 'Жилой дом',
-  // ID объекта
-  id: DgisObjectId(objectId: 4504235282792806, entranceId: 0),
-  // Координаты маркера для размещения на карте
-  markerPosition: GeoPointWithElevation(
-      latitude: Latitude(value: 55.760651),
-      longitude: Longitude(value: 37.545995),
-      elevation: Elevation(value: 3.0),
-  ),
-  // Адрес объекта — Москва, 2-я Черногрязская улица 1
-  address: Address(
+  import {
+    ObjectType,
+    DgisObjectId,
+    GeoPointWithElevation,
+    Address,
+    AddressAdmDiv,
+    AddressComponent,
+    AddressStreet,
+    Reviews,
+    EntranceInfo,
+    EntranceGeometry,
+    GeoPoint,
+    ApartmentRange,
+    DirectoryObject,
+  } from '@2gis/dgis-mobile-sdk-full';
+  const example = {
+    // Тип объекта — здание
+    types: [ObjectType.Building],
+    // Название объекта — адрес здания
+    title: '2-я Черногрязская улица, 1',
+    titleAddition: '',
+    // Подтип объекта — жилой дом
+    subtitle: 'Жилой дом',
+    // ID объекта
+    id: DgisObjectId.create({ objectId: 4504235282792806n, entranceId: 0n }),
+    // Координаты маркера для размещения на карте
+    markerPosition: GeoPointWithElevation.create({
+      latitude: 55.760651,
+      longitude: 37.545995,
+      elevation: 3.0,
+    }),
+    // Адрес объекта — Москва, 2-я Черногрязская улица 1
+    address: Address.create({
       drillDown: [
-      AddressAdmDiv(type: 'country', name: 'Россия'),
-      AddressAdmDiv(type: 'region', name: 'Москва'),
-      AddressAdmDiv(type: 'city', name: 'Москва'),
-      AddressAdmDiv(type: 'district', name: 'Пресненский'),
+        AddressAdmDiv.create({ type: 'country', name: 'Россия' }),
+        AddressAdmDiv.create({ type: 'region', name: 'Москва' }),
+        AddressAdmDiv.create({ type: 'city', name: 'Москва' }),
+        AddressAdmDiv.create({ type: 'district', name: 'Пресненский' }),
       ],
       components: [
-      AddressComponent(
-          AddressStreet(
-          street: '2-я Черногрязская улица',
-          number: '1',
-          fiasCode: '91e0431b-5721-40b9-8bf0-5eb5377063a8',
-          ),
-      ),
+        AddressComponent.streetAddress(
+          AddressStreet.create({
+            street: '2-я Черногрязская улица',
+            number: '1',
+            fiasCode: '91e0431b-5721-40b9-8bf0-5eb5377063a8',
+          }),
+        ),
       ],
       buildingName: null,
-      buildingId: BuildingId(value: 4504235282792806),
+      buildingId: 4504235282792806n,
       postCode: '123100',
       buildingCode: null,
       fiasCode: null,
       addressComment: null,
-  ),
-  attributes: [],
-  contextAttributes: [],
-  timeZoneOffset: null,
-  openingHours: null,
-  contactInfos: [],
-  // Нет отзывов об объекте для подсчёта рейтинга
-  reviews: Reviews(rating: 0.0, count: 0),
-  parkingInfo: null,
-  workStatus: null,
-  levelId: null,
-  buildingLevels: null,
-  // У жилого здания два входа
-  entrances: [
-      EntranceInfo(
-      id: DgisObjectId(objectId: 4504235282792806, entranceId: 4504643304435799),
-      buildingNumber: null,
-      porchName: null,
-      porchNumber: null,
+    }),
+    attributes: [],
+    contextAttributes: [],
+    timeZoneOffset: null,
+    openingHours: null,
+    contactInfos: [],
+    // Нет отзывов об объекте для подсчёта рейтинга
+    reviews: Reviews.create({ rating: 0.0, count: 0 }),
+    parkingInfo: null,
+    workStatus: null,
+    levelId: null,
+    // У жилого здания два входа
+    entrances: [
+      EntranceInfo.create({
+        id: DgisObjectId.create({
+          objectId: 4504235282792806n,
+          entranceId: 4504643304435799n,
+        }),
+        buildingNumber: null,
+        porchName: null,
+        porchNumber: null,
+        entranceNumber: null,
       apartmentRanges: [],
-      geometry: EntranceGeometry(
+        geometry: EntranceGeometry.create({
           entrancePoints: [
-          GeoPoint(
-              latitude: Latitude(value: 55.76073452440514),
-              longitude: Longitude(value: 37.54591428882596),
-          ),
+            GeoPoint.create({
+              latitude: 55.76073452440514,
+              longitude: 37.54591428882596,
+            }),
           ],
           entrancePolylines: [
-          [
-              GeoPoint(
-              latitude: Latitude(value: 55.760822),
-              longitude: Longitude(value: 37.545949),
-              ),
-              GeoPoint(
-              latitude: Latitude(value: 55.760735),
-              longitude: Longitude(value: 37.545914),
-              ),
+            [
+              GeoPoint.create({
+                latitude: 55.760822,
+                longitude: 37.545949,
+              }),
+              GeoPoint.create({
+                latitude: 55.760735,
+                longitude: 37.545914,
+              }),
+            ],
           ],
-          ],
-      ),
-      ),
-      EntranceInfo(
-      id: DgisObjectId(objectId: 4504235282792806, entranceId: 70030076156588095),
-      buildingNumber: null,
-      porchName: '1 подъезд',
-      porchNumber: 1,
-      apartmentRanges: [
-          ApartmentRange(start: 1, end: 80),
-      ],
-      geometry: EntranceGeometry(
+        }),
+      }),
+      EntranceInfo.create({
+        id: DgisObjectId.create({
+          objectId: 4504235282792806n,
+          entranceId: 70030076156588095n,
+        }),
+        buildingNumber: null,
+        porchName: '1 подъезд',
+        porchNumber: '1',
+        entranceNumber: null,
+      apartmentRanges: [ApartmentRange.create({ start: '1', end: '80' })],
+        geometry: EntranceGeometry.create({
           entrancePoints: [
-          GeoPoint(
-              latitude: Latitude(value: 55.7605167221199),
-              longitude: Longitude(value: 37.54581996572112),
-          ),
+            GeoPoint.create({
+              latitude: 55.7605167221199,
+              longitude: 37.54581996572112,
+            }),
           ],
           entrancePolylines: [
-          [
-              GeoPoint(
-              latitude: Latitude(value: 55.760497),
-              longitude: Longitude(value: 37.545975),
-              ),
-              GeoPoint(
-              latitude: Latitude(value: 55.760517),
-              longitude: Longitude(value: 37.54582),
-              ),
+            [
+              GeoPoint.create({
+                latitude: 55.760497,
+                longitude: 37.545975,
+              }),
+              GeoPoint.create({
+                latitude: 55.760517,
+                longitude: 37.54582,
+              }),
+            ],
           ],
-          ],
-      ),
-      ),
-  ],
-  chargingStation: null,
-  rubricIds: [],
-  orgInfo: null,
-  group: [],
+        }),
+      }),
+    ],
+    chargingStation: null,
+    rubricIds: [],
+    orgInfo: null,
+    group: [],
+  } satisfies Partial<DirectoryObject>;
   ```
 
     </details>
@@ -836,28 +851,40 @@ group: [
     <summary><code>DirectoryObject</code></summary>
 
   ```tsx
-  // Тип объекта — улица
-  types: [ObjectType.street],
-  // Название объекта
-  title: 'Улица Петрова',
-  titleAddition: null,
-  // Подтип объекта — улица
-  subtitle: 'Street',
-  // ID объекта
-  id: DgisObjectId(objectId: 4504338361766218, entranceId: 0),
-  // Координаты маркера для размещения на карте
-  markerPosition: GeoPointWithElevation(
-      latitude: Latitude(value: 55.643536),
-      longitude: Longitude(value: 38.053038),
-      elevation: Elevation(value: 0.0),
-  ),
-  // Адрес объекта — Московская область, пгт Удельная
-  address: Address(
+  import {
+    ObjectType,
+    DgisObjectId,
+    GeoPointWithElevation,
+    Address,
+    AddressAdmDiv,
+    DirectoryObject,
+  } from '@2gis/dgis-mobile-sdk-full';
+  const example = {
+    // Тип объекта — улица
+    types: [ObjectType.Street],
+    // Название объекта
+    title: 'Улица Петрова',
+    titleAddition: '',
+    // Подтип объекта — улица
+    subtitle: 'Street',
+    // ID объекта
+    id: DgisObjectId.create({ objectId: 4504338361766218n, entranceId: 0n }),
+    // Координаты маркера для размещения на карте
+    markerPosition: GeoPointWithElevation.create({
+      latitude: 55.643536,
+      longitude: 38.053038,
+      elevation: 0.0,
+    }),
+    // Адрес объекта — Московская область, пгт Удельная
+    address: Address.create({
       drillDown: [
-      AddressAdmDiv(type: 'country', name: 'Россия'),
-      AddressAdmDiv(type: 'region', name: 'Московская область'),
-      AddressAdmDiv(type: 'district_area', name: 'Раменский муниципальный округ'),
-      AddressAdmDiv(type: 'settlement', name: 'пгт Удельная'),
+        AddressAdmDiv.create({ type: 'country', name: 'Россия' }),
+        AddressAdmDiv.create({ type: 'region', name: 'Московская область' }),
+        AddressAdmDiv.create({
+          type: 'district_area',
+          name: 'Раменский муниципальный округ',
+        }),
+        AddressAdmDiv.create({ type: 'settlement', name: 'пгт Удельная' }),
       ],
       components: [],
       buildingName: null,
@@ -866,22 +893,22 @@ group: [
       buildingCode: null,
       fiasCode: '0d8e2b4c-eef7-4176-bbec-be9ac0ace587',
       addressComment: null,
-  ),
-  attributes: [],
-  contextAttributes: [],
-  timeZoneOffset: null,
-  openingHours: null,
-  contactInfos: [],
-  reviews: null,
-  parkingInfo: null,
-  workStatus: null,
-  levelId: null,
-  buildingLevels: null,
-  entrances: [],
-  chargingStation: null,
-  rubricIds: [],
-  orgInfo: null,
-  group: [],
+    }),
+    attributes: [],
+    contextAttributes: [],
+    timeZoneOffset: null,
+    openingHours: null,
+    contactInfos: [],
+    reviews: null,
+    parkingInfo: null,
+    workStatus: null,
+    levelId: null,
+    entrances: [],
+    chargingStation: null,
+    rubricIds: [],
+    orgInfo: null,
+    group: [],
+  } satisfies Partial<DirectoryObject>;
   ```
 
     </details>
@@ -910,9 +937,9 @@ group: [
   // Адрес объекта — Москва
   address: Address(
       drillDown: [
-      AddressAdmDiv(type: 'country', name: 'Россия'),
-      AddressAdmDiv(type: 'region', name: 'Москва'),
-      AddressAdmDiv(type: 'city', name: 'Москва'),
+        AddressAdmDiv.create({ type: 'country', name: 'Россия' }),
+        AddressAdmDiv.create({ type: 'region', name: 'Москва' }),
+        AddressAdmDiv.create({ type: 'city', name: 'Москва' }),
       ],
       components: [],
       buildingName: null,
@@ -921,30 +948,30 @@ group: [
       buildingCode: null,
       fiasCode: null,
       addressComment: null,
-  ),
-  attributes: [],
-  contextAttributes: [],
-  timeZoneOffset: null,
-  openingHours: null,
-  contactInfos: [],
-  // Рейтинг 4.8 на основе 62 отзывов
-  reviews: Reviews(rating: 4.8, count: 62),
-  parkingInfo: null,
-  workStatus: null,
-  levelId: null,
-  buildingLevels: null,
-  entrances: [],
-  chargingStation: null,
-  // Объект относится к одной категории
-  rubricIds: [RubricId(value: 168)],
-  orgInfo: null,
-  // Объект одновременно является и площадным объектом, и достопримечательностью
-  group: [
-      GroupItem(
-      id: DgisObjectId(objectId: 70030076538159915, entranceId: 0),
-      type: ObjectType.attraction,
-      ),
-  ],
+    }),
+    attributes: [],
+    contextAttributes: [],
+    timeZoneOffset: null,
+    openingHours: null,
+    contactInfos: [],
+    // Рейтинг 4.8 на основе 62 отзывов
+    reviews: Reviews.create({ rating: 4.8, count: 62 }),
+    parkingInfo: null,
+    workStatus: null,
+    levelId: null,
+    entrances: [],
+    chargingStation: null,
+    // Объект относится к одной категории
+    rubricIds: [168n],
+    orgInfo: null,
+    // Объект одновременно является и площадным объектом, и достопримечательностью
+    group: [
+      GroupItem.create({
+        id: DgisObjectId.create({ objectId: 70030076538159915n, entranceId: 0n }),
+        type: ObjectType.Attraction,
+      }),
+    ],
+  } satisfies Partial<DirectoryObject>;
   ```
 
   </details>
@@ -958,16 +985,13 @@ import {
   SuggestHandlerKind,
   SuggestQueryBuilder,
 } from '@2gis/dgis-mobile-sdk-full';
-
-const suggestQuery = SuggestQueryBuilder.fromQueryText('коф')
+const suggestQuery = new SuggestQueryBuilder('коф')
   .setAreaOfInterest(map.camera.visibleRect)
   .build();
-
 const future = searchManager.suggest(suggestQuery);
-
 future.onComplete(
-  result => {
-    result.suggests.forEach(suggest => {
+  (result) => {
+    result.suggests.forEach((suggest) => {
       switch (suggest.handler.kind) {
         case SuggestHandlerKind.ObjectHandler:
           console.log('Object:', suggest.handler.value.item.title);
@@ -979,12 +1003,11 @@ future.onComplete(
           const searchFuture = searchManager.search(
             suggest.handler.value.searchQuery,
           );
-          searchFuture.onComplete(
-            searchResult => {
+          searchFuture.toPromise().then(
+            (searchResult) => {
               console.log(searchResult.firstPage?.items ?? []);
-              searchFuture.destroy();
             },
-            error => {
+            (error) => {
               console.warn(error);
             },
           );
@@ -992,10 +1015,8 @@ future.onComplete(
         }
       }
     });
-
-    future.destroy();
   },
-  error => {
+  (error) => {
     console.warn(error);
   },
 );
@@ -1035,9 +1056,7 @@ import {
   SearchHistoryItem,
   SearchQueryWithInfo,
 } from '@2gis/dgis-mobile-sdk-full';
-
 const history = SearchHistory.instance(context);
-
 history.addItem(SearchHistoryItem.directoryObject(directoryObject));
 history.addItem(
   SearchHistoryItem.searchQuery(
@@ -1063,16 +1082,12 @@ history.addItems(searchHistoryItems);
 * Отфильтровать список по типу элементов (параметр `filter`). Доступные фильтры перечислены в [SearchHistoryFilter](/react-native/sdk/reference/stable/enumeration#search-history-filter). Например, чтобы показывать в истории только поисковые запросы, используйте значение `searchQuery`. По умолчанию фильтрация отсутствует.
 
 ```tsx
-import { SearchHistoryPage } from '@2gis/dgis-mobile-sdk-full';
-
-const future = history.items(new SearchHistoryPage({ limit: 20n }));
-
+const future = history.items({ limit: 20n });
 future.onComplete(
-  result => {
+  (result) => {
     console.log(result.items);
-    future.destroy();
   },
-  error => {
+  (error) => {
     console.warn(error);
   },
 );
@@ -1107,10 +1122,9 @@ history.clear();
 Чтобы отслеживать добавление и удаление элементов, подпишитесь на канал `onHistoryChanged`. Обработчик получает [ChangeType](/react-native/sdk/reference/stable/enumeration#change-type), который указывает тип изменения: `Add` или `Remove`.
 
 ```tsx
-const connection = history.onHistoryChanged.subscribe(change => {
+const connection = history.onHistoryChanged.subscribe((change) => {
   console.log('History changed:', change);
 });
-
 connection.disconnect();
 ```
 
@@ -1133,32 +1147,25 @@ connection.disconnect();
 
 ```tsx
 import { GeoPoint, type DirectoryObject } from '@2gis/dgis-mobile-sdk-full';
-
 function getMarkerPosition(directoryObject: DirectoryObject): GeoPoint | null {
   const entranceId = directoryObject.id?.entranceId ?? 0n;
-
   if (entranceId === 0n) {
     return null;
   }
-
   const entrance = directoryObject.entrances.find(
-    item => item.id.entranceId === entranceId,
+    (item) => item.id.entranceId === entranceId,
   );
   const entrancePoint = entrance?.geometry?.entrancePoints[0];
-
   if (entrancePoint !== undefined) {
     return entrancePoint;
   }
-
   const markerPosition = directoryObject.markerPosition;
-
   if (markerPosition === null) {
     return null;
   }
-
-  return new GeoPoint({
+  return {
     latitude: markerPosition.latitude,
     longitude: markerPosition.longitude,
-  });
+  };
 }
 ```

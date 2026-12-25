@@ -36,46 +36,48 @@ sidebar: reactnativesdk
 
 ## 2. Установите SDK {#install}
 
-### Для всех платформ {#all-platforms}
+:::note[Поддерживаемые версии]
 
-Чтобы установить React Native SDK на iOS и Android, добавьте в проект один из пакетов:
+React Native SDK 14.3.0 поддерживает React Native версий 0.86–0.88 с включённой New Architecture и React версии 19.2.3 и выше. Минимальные версии ОС — Android 7.0 (API 24) и iOS 16.0.
 
-<Tabs>
-<TabItem value="sdk-map" label="Для версии Map">
-
-```bash
-npm install @2gis/dgis-mobile-sdk-map react-native-safe-area-context
-```
-
-или:
-
-```bash
-yarn add @2gis/dgis-mobile-sdk-map react-native-safe-area-context
-```
-
-</TabItem>
-<TabItem value="sdk-full" label="Для версии Full" default>
-
-```bash
-npm install @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-svg
-```
-
-или:
-
-```bash
-yarn add @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-svg
-```
-
-</TabItem>
-</Tabs>
-
-После установки выполните дополнительные шаги для [Android](#android) и [iOS](#ios).
+:::
 
 ### Android {#android}
 
-При сборке для Android используется бинарный артефакт в формате `.aar`.
+1. Добавьте в проект один из пакетов:
 
-1. Добавьте репозиторий с этим артефактом в Gradle-конфигурацию проекта:
+    <Tabs>
+    <TabItem value="sdk-full" label="Для версии Full" default>
+
+    ```bash
+    npm install @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-svg
+    ```
+
+    или:
+
+    ```bash
+    yarn add @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-svg
+    ```
+
+    </TabItem>
+    <TabItem value="sdk-map" label="Для версии Map">
+
+    ```bash
+    npm install @2gis/dgis-mobile-sdk-map react-native-safe-area-context react-native-svg
+    ```
+
+    или:
+
+    ```bash
+    yarn add @2gis/dgis-mobile-sdk-map react-native-safe-area-context react-native-svg
+    ```
+
+    </TabItem>
+    </Tabs>
+
+2. Добавьте `react-native-safe-area-context` и `react-native-svg` в зависимости приложения: это необходимо для подключения их нативных модулей через `autolinking`.
+
+3. Добавьте репозиторий с бинарным артефактом в формате `.aar`, который использовался при сборке, в Gradle-конфигурацию проекта:
 
     ```gradle
     repositories {
@@ -87,56 +89,171 @@ yarn add @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-
     }
     ```
 
-2. Поместите файл ключа в `assets` приложения:
+4. Поместите файл ключа в `assets` приложения:
 
     ```text
     android/app/src/main/assets/dgissdk.key
     ```
 
+5. До первого использования SDK вызовите `DgisMobileSdkModule.init()` в `MainApplication.kt`. Инициализация выполняется один раз. Повторный вызов приводит к ошибке.
+
+    ```kotlin
+    import ru.dgis.sdk.platform.LogLevel
+    import ru.dgis.sdk.platform.LogOptions
+    import ru.dgis.sdk.reactnative.DgisMobileSdkModule
+    import ru.dgis.sdk.reactnative.GraphicsApi
+
+    override fun onCreate() {
+        super.onCreate()
+        loadReactNative(this)
+        DgisMobileSdkModule.init(
+            application = this,
+            graphicsApi = GraphicsApi.OPEN_GL,
+            vulkanEmulatorSupportEnabled = true,
+            logOptions = LogOptions(LogLevel.INFO, LogLevel.INFO, null),
+        )
+    }
+    ```
+
+6. Добавьте разрешения в `AndroidManifest.xml`. Чтобы отображать текущую геопозицию, также запросите разрешение у пользователя во время работы приложения.
+
+    ```xml
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    ```
+
 ### iOS {#ios}
 
-1. Добавьте `dgissdk.key` в app target Xcode-проекта как ресурс приложения: файл должен оказаться в `Bundle.main`.
+1. Добавьте в проект один из пакетов:
 
-2. После установки пакета обновите CocoaPods-зависимости:
+    <Tabs>
+    <TabItem value="sdk-full" label="Для версии Full" default>
+
+    ```bash
+    npm install @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-svg
+    ```
+
+    или:
+
+    ```bash
+    yarn add @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-svg
+    ```
+
+    </TabItem>
+    <TabItem value="sdk-map" label="Для версии Map">
+
+    ```bash
+    npm install @2gis/dgis-mobile-sdk-map react-native-safe-area-context react-native-svg
+    ```
+
+    или:
+
+    ```bash
+    yarn add @2gis/dgis-mobile-sdk-map react-native-safe-area-context react-native-svg
+    ```
+
+    </TabItem>
+    </Tabs>
+
+2. Добавьте `react-native-safe-area-context` и `react-native-svg` в зависимости приложения: это необходимо для подключения их нативных модулей через `autolinking`.
+
+3. Установите deployment target `16.0` в настройках `app target` и `platform :ios, '16.0'` в файле `Podfile`.
+
+4. В существующем блоке `post_install` файла `Podfile` задайте настройки для всех pod targets:
+
+    ```ruby
+    installer.pods_project.targets.each do |target|
+      target.build_configurations.each do |config|
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+        config.build_settings['CLANG_ENABLE_EXPLICIT_MODULES'] = 'NO'
+        config.build_settings['SWIFT_ENABLE_EXPLICIT_MODULES'] = 'NO'
+      end
+    end
+    ```
+
+5. После установки пакета обновите CocoaPods-зависимости:
 
     ```bash
     cd ios
     pod install
     ```
 
+6. Добавьте `dgissdk.key` в **Copy Bundle Resources** в настройках `app target`: файл должен оказаться в `Bundle.main`.
+7. Для доступа к геопозиции добавьте `NSLocationWhenInUseUsageDescription` в `Info.plist`.
+
+На iOS SDK инициализируется автоматически.
+
+### Expo {#expo}
+
+:::note[Поддерживаемые версии]
+
+Поддерживаются Expo SDK версий 57 и 58 с development build. Expo Go не поддерживает нативные модули SDK.
+
+:::
+
+1. Добавьте в проект один из пакетов:
+
+    <Tabs>
+    <TabItem value="sdk-full" label="Для версии Full" default>
+
+    ```bash
+    npx expo install @2gis/dgis-mobile-sdk-full react-native-safe-area-context react-native-svg
+    ```
+
+    </TabItem>
+    <TabItem value="sdk-map" label="Для версии Map">
+
+    ```bash
+    npx expo install @2gis/dgis-mobile-sdk-map react-native-safe-area-context react-native-svg
+    ```
+
+    </TabItem>
+    </Tabs>
+
+2. Разместите `dgissdk.key` рядом с `app.json`. Убедитесь, что SDK добавлен в `plugins`:
+
+    ```json
+    {
+      "expo": {
+        "plugins": [
+          ["@2gis/dgis-mobile-sdk-full", { "keyFile": "./dgissdk.key" }]
+        ]
+      }
+    }
+    ```
+
+    При необходимости укажите другой путь к ключу.
+
+3. Соберите приложение:
+
+    ```bash
+    npx expo run:android
+    npx expo run:ios
+    ```
+
+Config plugin при `expo prebuild` копирует ключ и настраивает нативные проекты. На Android он также инициализирует SDK: дополнительный вызов `DgisMobileSdkModule.init()` не нужен.
+
 ## 3. Инициализируйте SDK {#initialize}
 
-Создайте [Context](/react-native/sdk/reference/stable/class#context) один раз на время жизни приложения или экрана, где используется SDK. По умолчанию SDK ищет ключ в asset-е `dgissdk.key`.
+Создайте [Context](/react-native/sdk/reference/stable/class#context) один раз на время жизни приложения. По умолчанию SDK ищет ключ в asset-е `dgissdk.key`. Оберните приложение в `SafeAreaProvider`: компоненты SDK используют отступы безопасной области.
 
 ```tsx
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useContext } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { DGis, type Context } from '@2gis/dgis-mobile-sdk-full';
-
+const sdkContext = DGis.createContext();
 const SdkContext = createContext<Context | null>(null);
-
 export function SdkProvider({ children }: { children: React.ReactNode }) {
-  const contextRef = useRef<Context | null>(null);
-
-  if (contextRef.current === null) {
-    contextRef.current = DGis.createContext();
-  }
-
-  useEffect(() => {
-    return () => {
-      if (contextRef.current !== null) {
-        DGis.releaseContext(contextRef.current);
-        contextRef.current = null;
-      }
-    };
-  }, []);
-
   return (
-    <SdkContext.Provider value={contextRef.current}>
-      {children}
-    </SdkContext.Provider>
+    <SafeAreaProvider>
+      <SdkContext.Provider value={sdkContext}>
+        {children}
+      </SdkContext.Provider>
+    </SafeAreaProvider>
   );
 }
-
 export function useSdkContext(): Context {
   const context = useContext(SdkContext);
   if (context === null) {
@@ -151,23 +268,19 @@ export function useSdkContext(): Context {
 ```tsx
 import {
   DGis,
-  HttpOptions,
-  KeyFromAsset,
   KeySource,
   LogLevel,
-  LogOptions,
   PersonalDataCollectionConsent,
   VendorConfig,
 } from '@2gis/dgis-mobile-sdk-full';
-
 const context = DGis.createContext(
-  new HttpOptions({}),
-  new LogOptions({
+  {},
+  {
     systemLevel: LogLevel.Warning,
     customLevel: LogLevel.Warning,
-  }),
+  },
   VendorConfig.none(),
-  KeySource.fromAsset(new KeyFromAsset({ path: 'dgissdk.key' })),
+  KeySource.fromAsset({ path: 'dgissdk.key' }),
   PersonalDataCollectionConsent.Granted,
 );
 ```
@@ -176,28 +289,19 @@ const context = DGis.createContext(
 
 ### Vendor Config {#vendor-config}
 
-Чтобы переопределить конфигурацию SDK, передайте `VendorConfig` при создании контекста. Для Android путь указывается относительно директории `assets`, для iOS — относительно `Bundle.main`.
+Для переопределения некоторых настроек работы SDK используется файл в формате `VendorConfig`, который передаётся при инициализации контекста SDK. Для Android путь указывается относительно директории `assets`, для iOS — относительно `Bundle.main`.
 
 ```tsx
-import {
-  DGis,
-  HttpOptions,
-  KeyFromAsset,
-  KeySource,
-  LogOptions,
-  VendorConfig,
-  VendorConfigFromAsset,
-} from '@2gis/dgis-mobile-sdk-full';
-
+import { DGis, KeySource, VendorConfig } from '@2gis/dgis-mobile-sdk-full';
 const context = DGis.createContext(
-  new HttpOptions({}),
-  new LogOptions({}),
-  VendorConfig.fromAsset(new VendorConfigFromAsset({ path: 'vendorConfig.json' })),
-  KeySource.fromAsset(new KeyFromAsset({ path: 'dgissdk.key' })),
+  {},
+  {},
+  VendorConfig.fromAsset({ path: 'vendorConfig.json' }),
+  KeySource.fromAsset({ path: 'dgissdk.key' }),
 );
 ```
 
-{/* ### Работа с офлайн-данными {#offline-mode}
+### Работа с офлайн-данными {#offline-mode}
 
 Мобильный SDK (версия **Full**) позволяет работать с данными карты, справочника и навигатора офлайн из предварительно загруженных пакетов. Это может быть полезно в условиях плохой связи или при её полном отсутствии.
 
@@ -208,49 +312,41 @@ const context = DGis.createContext(
 2. Создайте источник [DgisSource](/react-native/sdk/reference/stable/class#dgis-source) в офлайн- или гибрид-режиме и добавьте его при создании карты или через [map.addSource()](/react-native/sdk/reference/stable/class#map/add-source).
 
     ```tsx
-    import {
-      DgisSource,
-      DgisSourceWorkingMode,
-      MapControllerOptions,
-    } from '@2gis/dgis-mobile-sdk-full';
-
+    import { DgisSource, DgisSourceWorkingMode } from '@2gis/dgis-mobile-sdk-full';
     const source = DgisSource.createDgisSource(
       context,
       DgisSourceWorkingMode.HybridOnlineFirst,
     );
-
-    const options = new MapControllerOptions({
+    const options = {
       sources: [source],
-    });
+    };
     ```
 
-3. Скачайте файлы с данными для территорий, где необходима офлайн-работа приложения, через `TerritoryManager`. Установку запускает сам объект территории.
+3. Скачайте файлы с данными для территорий, где необходима офлайн-работа приложения, через [TerritoryManager](/react-native/sdk/reference/stable/class#territory-manager). Установку запускает сам объект территории.
 
     ```tsx
     import { TerritoryManager } from '@2gis/dgis-mobile-sdk-full';
-
     const territoryManager = TerritoryManager.instance(context);
-    const connection = territoryManager.territoriesChannel.subscribe(territories => {
-      const city = territories.find(item => item.infoChannel.value.name === 'Новосибирск');
-      city?.install();
-    });
-
+    const connection = territoryManager.territoriesChannel.subscribe(
+      (territories) => {
+        const city = territories.find(
+          (item) => item.infoChannel.value.name === 'Новосибирск',
+        );
+        city?.install();
+      },
+    );
     // Когда подписка больше не нужна:
     connection.disconnect();
-    ``` */}
+    ```
 
 ### Язык приложения {#application-language}
 
 Чтобы переопределить локаль SDK, используйте [LocaleManager](/react-native/sdk/reference/stable/class#locale-manager).
 
 ```tsx
-import { Locale, LocaleManager } from '@2gis/dgis-mobile-sdk-full';
-
+import { LocaleManager } from '@2gis/dgis-mobile-sdk-full';
 const localeManager = LocaleManager.instance(context);
-
-localeManager.overrideLocales([
-  new Locale({ language: 'ru', region: 'RU' }),
-]);
+localeManager.overrideLocales([{ language: 'ru', region: 'RU' }]);
 ```
 
 Если локаль не задана явно, SDK использует локали операционной системы.
@@ -260,8 +356,7 @@ localeManager.overrideLocales([
 | `language` | `region` |
 | --- | --- |
 | `ru` (русский) | `RU` (Россия) |
-| `en` (английский) | `RU` (Россия), `AE` (ОАЭ), `AM` (Армения) |
-| `ar` (арабский) | `AE` (ОАЭ) |
+| `en` (английский) | `RU` (Россия), `AM` (Армения) |
 | `az` (азербайджанский) | `AZ` (Азербайджан) |
 | `hy` (армянский) | `AM` (Армения) |
 | `kk` (казахский) | `KZ` (Казахстан) |

@@ -9,12 +9,40 @@ sidebar: reactnativesdk
 
 :::
 
+## 14.3.0 (2026-11-24)
+
+### 🌟 Новые возможности
+
+* [MapObjectManager.setPreRenderProcessor()](/react-native/sdk/reference/stable/class#map-object-manager/set-pre-render-processor) — метод для подключения обработчика покадрового перемещения объектов. [MapObjectPreRenderProcessor](/react-native/sdk/reference/stable/interface#map-object-pre-render-processor) возвращает список [MapObjectTransform](/react-native/sdk/reference/stable/struct#map-object-transform), не изменяя исходную геометрию объектов. Чтобы отключить обработку, передайте `null`.
+* [TrafficLineView](/react-native/sdk/reference/stable/method#traffic-line-view) теперь отображает загруженность оставшейся части маршрута, положение пользователя и дорожные события вместо демонстрационной полосы. Добавлены обработчик нажатия `onPress` и настройка анимации `animated`.
+* Добавлена поддержка Expo SDK версий 57 и 58 через `config plugin`. Плагин копирует ключ и настраивает нативные проекты при `expo prebuild`, а на Android также инициализирует SDK. Для работы нужна сборка для разработки (development build). Подробнее см. в разделе [Начало работы](/react-native/sdk/start#expo).
+* Добавлена функция [closeMapController()](/react-native/sdk/reference/stable/method#close-map-controller) для закрытия контроллера, созданного напрямую через [MapController.create()](/react-native/sdk/reference/stable/class#map-controller/create). Хук [useMapController()](/react-native/sdk/reference/stable/method#use-map-controller) закрывает контроллер автоматически.
+* В [NavigationView](/react-native/sdk/reference/stable/method#navigation-view) добавлена мини-карта с отдельным экземпляром карты. Передайте её состояние контроллера в `miniMapControllerState`, чтобы отобразить переключатель в панели навигатора. Вы можете настроить выбор мини-карты через `isMiniMapSelected` и `onMiniMapSelectedChange` или задать начальное состояние через `defaultMiniMapSelected`.
+* Добавлены подробные примеры [построения маршрутов](/react-native/sdk/examples/routing) и [работы с навигацией](/react-native/sdk/examples/navigation).
+
+### ❗ Изменения, влияющие на обратную совместимость
+
+* Поддерживаются React Native версий 0.86–0.88 с включённой New Architecture и React версии 19.2.3 и выше. Оберните приложение в `SafeAreaProvider` из `react-native-safe-area-context`: компоненты SDK используют отступы безопасной области экрана.
+* Структуры SDK теперь представлены TypeScript-интерфейсами. Передавайте обычные объекты вместо `new GeoPoint(...)`, `new CameraPosition(...)` и других конструкторов структур. Входные типы `...Init` позволяют опускать поля со значениями по умолчанию; функция `<ИмяСтруктуры>.create()` дополняет входные данные до полной структуры.
+* Числовые типы, например [Latitude](/react-native/sdk/reference/stable/typeAlias#latitude), [Longitude](/react-native/sdk/reference/stable/typeAlias#longitude), [Zoom](/react-native/sdk/reference/stable/typeAlias#zoom) и [LogicalPixel](/react-native/sdk/reference/stable/typeAlias#logical-pixel), теперь передаются числами, а 64-битные идентификаторы — значениями `bigint`. Уберите обёртки `{ value }`, вызовы конструкторов этих типов и чтение свойства `.value`.
+* Удалены методы `NativeObject.destroy()` и `NativeObject.equals()`. Ресурсами объектов SDK управляет сборщик мусора. Для одного нативного объекта SDK сохраняет стабильную JavaScript-ссылку; для сравнения используйте `===`. Для отмены запроса вместо `Future.destroy()` вызывайте [Future.cancel()](/react-native/sdk/reference/stable/class#future/cancel). После вызова [Future.toPromise()](/react-native/sdk/reference/stable/class#future/to-promise) отмена через `cancel()` недоступна.
+* Обновлены свойства `MiniMapView` и [TrafficLineView](/react-native/sdk/reference/stable/method#traffic-line-view). В `MiniMapView` вместо `colors` используйте параметры `loadingBackgroundColor`, `opacity` и `shadow`; состояние мини-карты передаётся через `controllerState`. Для цветов полосы пробок используется отдельный тип [TrafficLineColorsOverride](/react-native/sdk/reference/stable/interface#traffic-line-colors-override).
+* На Android `DgisMobileSdkModule.init()` нужно вызывать один раз до использования SDK: повторный вызов приводит к ошибке. В Expo инициализацию выполняет config plugin.
+
+Примеры с обновлённым API см. в разделе [Общие принципы](/react-native/sdk/examples/base).
+
+### 🛠 Исправления
+
+* Улучшено управление временем жизни нативных объектов и подписок: повторное получение объектов и каналов использует стабильные JavaScript-обёртки, а ресурсы карты корректно закрываются при её отключении от представления.
+* Исправлено обновление кластеризации объектов при их одновременном добавлении и удалении, изменении атрибутов и видимости. Пересчёт кластеров и завершение загрузки учитывают все незавершённые операции, в том числе при подключении источника к другой карте.
+* Исправлено скрытие и размещение элементов управления в [NavigationView](/react-native/sdk/reference/stable/method#navigation-view) в альбомной ориентации. Добавлены тени для стандартных элементов управления картой.
+
 ## 14.2.0 (2026-10-13)
 
 ### 🌟 Новые возможности
 
-* В пакете `@2gis/dgis-mobile-sdk-full` добавлен экспериментальный `NavigationView` — готовый React Native UI-элемент навигации поверх карты. Компонент принимает `NavigationManager`, `MapController`, функции обратного вызова для определения геопозиции и завершения маршрута, а также поддерживает настройку поведения UI-элементов карты.
-* Добавлен `copyAppAssetToFile()` для копирования React Native asset в файл. Это удобно для сценариев, где SDK ожидает путь к файлу, например при загрузке файлов стиля.
+* В пакете `@2gis/dgis-mobile-sdk-full` добавлен экспериментальный [NavigationView](/react-native/sdk/reference/stable/method#navigation-view) — готовый React Native UI-элемент навигации поверх карты. Компонент принимает [NavigationManager](/react-native/sdk/reference/stable/class#navigation-manager), [MapController](/react-native/sdk/reference/stable/class#map-controller), функции обратного вызова для определения геопозиции и завершения маршрута, а также поддерживает настройку поведения UI-элементов карты.
+* Добавлен метод [copyAppAssetToFile()](/react-native/sdk/reference/stable/method#copy-app-asset-to-file) для копирования asset-a React Native в файл. Это удобно для сценариев, где SDK ожидает путь к файлу, например при загрузке файлов стиля.
 
 ### 🛠 Исправления
 
@@ -25,8 +53,8 @@ sidebar: reactnativesdk
 ### 🌟 Новые возможности
 
 * Теперь пакеты React Native собираются с Native SDK 14.1.0 и получают обновления Android и iOS SDK соответствующего релиза.
-* В сгенерированном API Native SDK добавлен публичный источник рельефа `DgisSource.createReliefDgisSource()`. Рельеф автоматически включается только для регионов, где он поддерживается.
-* В `PackageInfo` добавлено поле `description` — локализованное развёрнутое описание пакета, в том числе для голосовых пакетов и пакетов территорий в Full-версии SDK.
+* В сгенерированном API Native SDK добавлен публичный источник рельефа [DgisSource.createReliefDgisSource()](/react-native/sdk/reference/stable/class#dgis-source/create-relief-dgis-source). Рельеф автоматически включается только для регионов, где он поддерживается.
+* В [PackageInfo](/react-native/sdk/reference/stable/struct#package-info) добавлено поле `description` — локализованное развёрнутое описание пакета, в том числе для голосовых пакетов и пакетов территорий в Full-версии SDK.
 * Для пакетов `@2gis/dgis-mobile-sdk-map` и `@2gis/dgis-mobile-sdk-full` добавлены README с требованиями, установкой peer dependencies, настройкой `dgissdk.key`, шагами Android/iOS и базовым примером создания карты.
 * В файлы `package.json` добавлены `homepage`, `license` и обновлены описания пакетов.
 * Добавлена поддержка WebSocket-транспорта на Android и iOS и передача заголовка `X-Session-ID` в HTTP-запросах SDK.
@@ -35,7 +63,7 @@ sidebar: reactnativesdk
 ### ❗ Изменения, влияющие на обратную совместимость
 
 * `@2gis/dgis-mobile-sdk-map` теперь явно требует `react-native-svg` как peer dependency. Добавьте пакет в приложение вместе с `react-native-safe-area-context`, чтобы React Native autolinking подключил native-модуль.
-* В `PackageInfo` добавлено обязательное поле `description`. Если приложение самостоятельно создаёт объекты `PackageInfo`, передайте в них локализованное описание пакета.
+* В [PackageInfo](/react-native/sdk/reference/stable/struct#package-info) добавлено обязательное поле `description`. Если приложение самостоятельно создаёт объекты [PackageInfo](/react-native/sdk/reference/stable/struct#package-info), передайте в них локализованное описание пакета.
 
 ### 🛠 Исправления
 

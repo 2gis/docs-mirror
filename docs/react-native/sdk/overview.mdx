@@ -17,18 +17,26 @@ React Native SDK позволяет добавить карту <Brand /> в в�
 
 :::warning
 
-Текущая версия 14.0.0 является предварительной. API может изменяться без обратной совместимости в будущих минорных релизах 14.x.
+Версии 14.x являются предварительными. API может изменяться без обратной совместимости в последующих минорных релизах.
 
 :::
 
 ## Версии SDK {#versions}
 
-Пакет React Native SDK в первом релизе доступен в версии **Map** ([@2gis/dgis-mobile-sdk-map](https://www.npmjs.com/package/@2gis/dgis-mobile-sdk-map)) — облегчённая версия, которая позволяет:
+React Native SDK доступен в двух версиях:
 
-* Добавлять [карту](/react-native/sdk/examples/map) в приложение и управлять ей: добавлять маркеры и геометрические фигуры, управлять движением камеры, отображать слои, работать со стилевыми атрибутами карты и т. д.
-* Искать объекты в [справочнике](/react-native/sdk/examples/directory): организации, здания, места и другие.
+* **Full** ([@2gis/dgis-mobile-sdk-full](https://www.npmjs.com/package/@2gis/dgis-mobile-sdk-full)) — полная версия, которая позволяет:
 
-Версия **Full**, которая позволяет работать с навигацией и оффлайн-данными, появится в будущих релизах.
+   * Добавлять [карту](/react-native/sdk/examples/map) в приложение и управлять ей: добавлять маркеры и геометрические фигуры, управлять движением камеры, отображать слои, работать со стилевыми атрибутами карты и т. д.
+   * Искать объекты в [справочнике](/react-native/sdk/examples/directory): организации, здания, места и другие.
+   * Работать с [навигатором](/react-native/sdk/examples/navigation) в приложении в трёх режимах: свободная навигация, ведение по маршруту и симуляция ведения.
+   * Строить оптимальные [маршруты](/react-native/sdk/examples/routing) на карте, в том числе внутри зданий.
+   * Использовать [офлайн-данные](/react-native/sdk/start#offline-mode).
+
+* **Map** ([@2gis/dgis-mobile-sdk-map](https://www.npmjs.com/package/@2gis/dgis-mobile-sdk-map)) — облегчённая версия, которая позволяет:
+
+   * Добавлять [карту](/react-native/sdk/examples/map) в приложение и управлять ей: добавлять маркеры и геометрические фигуры, управлять движением камеры, отображать слои, работать со стилевыми атрибутами карты и т. д.
+   * Искать объекты в [справочнике](/react-native/sdk/examples/directory): организации, здания, места и другие.
 
 ## API для работы SDK {#api-list}
 
@@ -36,7 +44,7 @@ React Native SDK позволяет добавить карту <Brand /> в в�
 
 При использовании ключа оплачивается только доступ к используемым API, в зависимости от количества отправленных запросов и полученных ответов. Вы можете работать с ключами в личном кабинете [Менеджер Платформы](https://platform.2gis.ru/ru/?utm_source=docs&utm_medium=referral&utm_campaign=sdk_react_native).
 
-### Карта
+### Карта (для Full и Map) {#map-api}
 
 Подробнее о доступных возможностях см. в инструкции [Карта](/react-native/sdk/examples/map).
 
@@ -46,7 +54,7 @@ React Native SDK позволяет добавить карту <Brand /> в в�
 | [Отображение пробок на карте](/react-native/sdk/examples/map#traffic)<br />(класс [TrafficSource](/react-native/sdk/reference/stable/class#traffic-source)) | [Regions API](/api/search/regions/overview) |
 | [Отображение поэтажных планов зданий](/react-native/sdk/examples/map#floor-plans)<br />(класс [IndoorManager](/react-native/sdk/reference/stable/class#indoor-manager)) | [Places API](/api/search/places/overview) (доступ к планам этажей предоставляется по запросу и за дополнительную плату) |
 
-### Справочник
+### Справочник (для Full и Map) {#directory-api}
 
 Подробнее о доступных возможностях см. в инструкции [Справочник](/react-native/sdk/examples/directory).
 
@@ -57,16 +65,39 @@ React Native SDK позволяет добавить карту <Brand /> в в�
 | [Поиск объектов в справочнике по идентификатору](/react-native/sdk/examples/directory#create-search-query)<br />(методы [SearchManager.searchByIds()](/react-native/sdk/reference/stable/class#search-manager/search-by-ids) и [SearchManager.searchByDirectoryObjectIds()](/react-native/sdk/reference/stable/class#search-manager/search-by-directory-object-ids)) | <ul><li>[Places API](/api/search/places/overview)</li><li>[Markers API](/api/search/markers/overview)</li></ul> |
 | [Формирование поисковых подсказок](/react-native/sdk/examples/directory#search-suggestions)<br />(метод [SearchManager.suggest()](/react-native/sdk/reference/stable/class#search-manager/suggest)) | [Suggest API](/api/search/suggest/overview) |
 
+### Маршруты (только для Full) {#routing-api}
+
+Подробнее о доступных возможностях см. в инструкции [Маршруты](/react-native/sdk/examples/routing).
+
+| <div style={{"width":"180px"}}>Функциональность</div> | API|
+| ----------------------------------------------------- | --------------- |
+| [Поиск оптимального маршрута с учётом пробок](/react-native/sdk/examples/routing#building-route)<br />(класс [TrafficRouter](/react-native/sdk/reference/stable/class#traffic-router)) | <ul><li>[Directions API](/api/navigation/directions/overview) — все маршруты, кроме общественного транспорта.</li><li>[Routing API](/api/navigation/routing/overview) — маршруты общественного транспорта.</li><li>[Truck Directions API](/api/navigation/truck-directions/overview) — зоны движения грузовиков по пропускам.</li></ul> |
+| [Отображение маршрутов на карте](/react-native/sdk/examples/routing#building-route)<br />(класс [RouteEditorSource](/react-native/sdk/reference/stable/class#route-editor-source)) | <ul><li>[Directions API](/api/navigation/directions/overview) — все маршруты, кроме общественного транспорта.</li><li>[Routing API](/api/navigation/routing/overview) — маршруты общественного транспорта.</li><li>[Truck Directions API](/api/navigation/truck-directions/overview) — зоны движения грузовиков по пропускам.</li></ul> |
+
+### Навигация (только для Full)
+
+Подробнее о доступных возможностях см. в инструкции [Навигация](/react-native/sdk/examples/navigation).
+
+| <div style={{"width":"180px"}}>Функциональность</div> | API|
+| ----------------------------------------------------- | --------------- |
+| Запуск навигатора:<ul><li>[в режиме свободной навигации](/react-native/sdk/examples/navigation#free-drive-mode) (метод [NavigationManager.startFreeRoam()](/react-native/sdk/reference/stable/class#navigation-manager/start-free-roam)),</li><li>[в режиме ведения по маршруту](/react-native/sdk/examples/navigation#turn-by-turn-mode) (метод [NavigationManager.start()](/react-native/sdk/reference/stable/class#navigation-manager/start)).</li></ul> | <ul><li>[Directions API](/api/navigation/directions/overview) — все маршруты, кроме общественного транспорта.</li><li>[Routing API](/api/navigation/routing/overview) — маршруты общественного транспорта.</li><li>[Truck Directions API](/api/navigation/truck-directions/overview) — зоны движения грузовиков по пропускам.</li></ul> |
+| [Поиск альтернативных маршрутов](/react-native/sdk/examples/navigation#alternative-routes)<br />(класс [AlternativeRouteSelector](/react-native/sdk/reference/stable/class#alternative-route-selector)) | <ul><li>[Directions API](/api/navigation/directions/overview) — все маршруты, кроме общественного транспорта.</li><li>[Routing API](/api/navigation/routing/overview) — маршруты общественного транспорта.</li><li>[Truck Directions API](/api/navigation/truck-directions/overview) — зоны движения грузовиков по пропускам.</li></ul> |
+| [Отображение дорожных событий](/react-native/sdk/examples/navigation#dynamic-route-data)<br />(класс [RoadEventSource](/react-native/sdk/reference/stable/class#road-event-source)) | [Regions API](/api/search/regions/overview) |
+| [Вычисление местоположения устройства по сотовым вышкам и точкам доступа Wi-Fi](/react-native/sdk/examples/navigation#radar-api) | [Radar API](/api/navigation/radar/overview) |
+
 ## Требования к устройствам {#system-requirements}
 
-iOS 16 и выше / iPadOS 16 и выше.
+* Android 7.0 (API 24) и выше.
+* iOS 16 / iPadOS 16 и выше.
+
+React Native SDK 14.3.0 поддерживает React Native версий 0.86–0.88 с включённой New Architecture и React версии 19.2.3 и выше. Инструкции для обычного проекта на обычном React Native и для Expo см. в разделе [Начало работы](/react-native/sdk/start#install).
 
 ## Варианты размещения {#distribution}
 
 * **Облако**: React Native SDK доступен для работы в облачной инфраструктуре <Brand />.
 * **On-Premise**: доступность React Native SDK при установке API-платформы <Brand /> в закрытом контуре зависит от версии React Native SDK и набора включённых сервисов API-платформы.
 
-Подробнее см. в разделе [API-платформа для сервера](/on-premise-api-platform/overview/summary).
+      Подробнее см. в разделе [API-платформа для сервера](/on-premise-api-platform/overview/summary).
 
 ## Помощь {#support}
 

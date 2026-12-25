@@ -190,6 +190,52 @@ sidebar: styleeditor
 
    Подробные примеры см. в инструкции [Стили карт](/flutter/sdk/examples/map_styles).
 
+### React Native SDK {#react-native-sdk}
+
+Чтобы подключить стиль к карте в [React Native SDK](/react-native/sdk/overview):
+
+1. Откройте [Редактор стилей](https://styles.2gis.com/).
+
+2. В блоке **Мои стили** откройте карточку нужного стиля.
+
+3. Нажмите **Поделиться** в верхнем меню.
+
+    {/*  prettier-ignore  */}
+
+   ![Поделиться ссылкой на стиль](/img/styles/share-style-mobile.png)
+
+4. Нажмите **Экспорт стиля**.
+
+    {/*  prettier-ignore  */}
+
+   <img src="/img/styles/share-style-links.png" alt="Экспорт стиля" width="600"  />
+
+5. Отметьте нужные стили в списке, укажите темы стилей для удобного переключения на уровне кода в мобильном приложении (например, `day` – дневная, `night` — ночная и т. д.) и выберите версию SDK.
+
+    {/*  prettier-ignore  */}
+
+   <img src="/img/styles/export-style.png" alt="Настройки экспорта" width="350"  />
+
+6. Нажмите **Экспортировать**.
+
+7. В открывшейся вкладке **История** выберите сгенерированный архив и нажмите **Скачать стиль**.
+
+8. Переместите скачанные стили в папку с мобильным приложением и подключите их:
+
+    ```tsx
+    import {
+      copyAppAssetToFile,
+      File,
+      type MapControllerOptionsInit,
+    } from '@2gis/dgis-mobile-sdk-full';
+
+    const stylePath = await copyAppAssetToFile('styles/custom.2gis');
+    const options: MapControllerOptionsInit = { styleFile: new File(stylePath) };
+    // Передайте options в useMapController(context, options).
+    ```
+
+   Подробные примеры см. в инструкции [Стили карт](/react-native/sdk/examples/map_styles).
+
 ## Публикация изменений в стиле {#publishing-style-changes}
 
 В Редакторе стилей вы работаете с черновиком проекта. Все изменения автоматически сохраняются, но не публикуются в сервисах, где используется стиль.

@@ -3,26 +3,43 @@ sidebar: reactnativesdk
 ---
 # Стили карты
 
+Вы можете изменять внешний вид карты и её объектов с помощью стилей. Стили — это правила, которые определяют в каком порядке и в каком виде отображать данные карты.
+
 React Native SDK предоставляет доступ к текущему стилю карты и к стилевым атрибутам через свойства `styleChannel`, `map.style`, `map.attributes` и метод `sublayerAttributes()` класса [Map](/react-native/sdk/reference/stable/class#map) и свойство `styleAttributes` класса [Style](/react-native/sdk/reference/stable/class#style). Тема карты (светлая или тёмная) настраивается отдельно через [MapAppearance](/react-native/sdk/reference/stable/typeAlias#map-appearance).
-
-:::note[Работа со стилями]
-
-Загрузка пользовательского файла стиля в текущей версии React Native SDK не поддерживается. Чтобы использовать собственный стиль, подготовьте его на нативном уровне или через конфигурацию SDK, а в коде React Native управляйте доступными атрибутами.
-
-:::
 
 ## Подключение стиля к карте {#connect-style}
 
-По умолчанию карта создаётся с базовым стилем SDK. Чтобы применить стиль одной карты к другой, получите текущий стиль из свойства `styleChannel` исходной карты и присвойте его свойству `style` целевой карты.
+Вы можете подключить стили из [Редактора стилей](https://styles.2gis.com/) к карте, добавленной в мобильное приложение. В Редакторе стилей вы можете детально настраивать отрисовку любых компонентов карты с помощью более 200 стилевых слоёв: см. список [готовых слоёв](/maps/styles/layers/configured/msdk).
 
-```tsx
-import type { Map } from '@2gis/dgis-mobile-sdk-full';
+Чтобы подключить стиль из Редактора стилей:
 
-function copyStyle(sourceMap: Map, targetMap: Map) {
-  const style = sourceMap.styleChannel.value;
-  targetMap.style = style;
-}
-```
+1. Создайте стиль карты и настройте стилевые слои с помощью Редактора стилей: см. инструкцию [Создание стилей и настройка стилевых слоёв](/maps/styles/create). Для создания вы можете использовать базовые стили с готовыми слоями.
+2. Экспортируйте стиль: см. инструкцию [Подключение стиля для React Native SDK](/maps/styles/connect#react-native-sdk).
+3. Переместите скачанный стиль в проект с мобильным приложением. Скопируйте ресурс в файл через [copyAppAssetToFile()](/react-native/sdk/reference/stable/method#copy-app-asset-to-file) и передайте [File](/react-native/sdk/reference/stable/class#file) в [MapControllerOptions.styleFile](/react-native/sdk/reference/stable/struct#map-controller-options) до создания карты:
+
+    ```tsx
+    import {
+      copyAppAssetToFile,
+      File,
+      type MapControllerOptionsInit,
+    } from '@2gis/dgis-mobile-sdk-full';
+
+    const stylePath = await copyAppAssetToFile('styles/custom.2gis');
+    const options: MapControllerOptionsInit = { styleFile: new File(stylePath) };
+    // Передайте options в useMapController(context, options).
+    ```
+
+    Чтобы применить загруженный стиль одной карты к другой, получите его из свойства `styleChannel` исходной карты и присвойте свойству `style` целевой карты.
+
+    ```tsx
+    import type { Map } from '@2gis/dgis-mobile-sdk-full';
+    function copyStyle(sourceMap: Map, targetMap: Map) {
+      const style = sourceMap.styleChannel.value;
+      targetMap.style = style;
+    }
+    ```
+
+4. Если ранее у вас был подключён другой стиль, выпустите новую версию приложения.
 
 ## Изменение стиля карты {#change-style}
 
@@ -30,7 +47,6 @@ function copyStyle(sourceMap: Map, targetMap: Map) {
 
 ```tsx
 import { AttributeValue, type Map } from '@2gis/dgis-mobile-sdk-full';
-
 function setNavigatorMode(map: Map, enabled: boolean) {
   map.attributes.setAttributeValue(
     'navigatorOn',
@@ -51,17 +67,14 @@ function setNavigatorMode(map: Map, enabled: boolean) {
 
 <span id="map-appearance-system"></span>
 
-В режиме приложения `system` передайте в `BySystem` светлую тему ([MapTheme.defaultTheme](/react-native/sdk/reference/stable/struct#map-theme/default-theme)) в параметре `light`, а тёмную ([MapTheme.defaultDarkTheme](/react-native/sdk/reference/stable/struct#map-theme/default-dark-theme)) — в параметре `dark`.
+В режиме приложения `system` передайте в `BySystem` светлую тему ([MapTheme.defaultTheme()](/react-native/sdk/reference/stable/struct#map-theme/default-theme)) в параметре `light`, а тёмную ([MapTheme.defaultDarkTheme()](/react-native/sdk/reference/stable/struct#map-theme/default-dark-theme)) — в параметре `dark`.
 
 ```tsx
-import { BySystem, MapAppearance, MapTheme } from '@2gis/dgis-mobile-sdk-full';
-
-const mapAppearance = MapAppearance.bySystem(
-  new BySystem({
-    light: MapTheme.defaultTheme,
-    dark: MapTheme.defaultDarkTheme,
-  }),
-);
+import { MapAppearance, MapTheme } from '@2gis/dgis-mobile-sdk-full';
+const mapAppearance = MapAppearance.bySystem({
+  light: MapTheme.defaultTheme(),
+  dark: MapTheme.defaultDarkTheme(),
+});
 ```
 
 </TabItem>
@@ -69,16 +82,13 @@ const mapAppearance = MapAppearance.bySystem(
 
 <span id="map-appearance-light"></span>
 
-Чтобы установить фиксированную светлую тему, вызовите `MapAppearance.fixed()` и передайте [MapTheme.defaultTheme](/react-native/sdk/reference/stable/struct#map-theme/default-theme).
+Чтобы установить фиксированную светлую тему, вызовите `MapAppearance.fixed()` и передайте [MapTheme.defaultTheme()](/react-native/sdk/reference/stable/struct#map-theme/default-theme).
 
 Тема карты не изменится при переключении системной темы устройства.
 
 ```tsx
-import { Fixed, MapAppearance, MapTheme } from '@2gis/dgis-mobile-sdk-full';
-
-const mapAppearance = MapAppearance.fixed(
-  new Fixed({ theme: MapTheme.defaultTheme }),
-);
+import { MapAppearance, MapTheme } from '@2gis/dgis-mobile-sdk-full';
+const mapAppearance = MapAppearance.fixed({ theme: MapTheme.defaultTheme() });
 ```
 
 </TabItem>
@@ -86,16 +96,13 @@ const mapAppearance = MapAppearance.fixed(
 
 <span id="map-appearance-dark"></span>
 
-Чтобы установить фиксированную тёмную тему, вызовите `MapAppearance.fixed()` и передайте [MapTheme.defaultDarkTheme](/react-native/sdk/reference/stable/struct#map-theme/default-dark-theme).
+Чтобы установить фиксированную тёмную тему, вызовите `MapAppearance.fixed()` и передайте [MapTheme.defaultDarkTheme()](/react-native/sdk/reference/stable/struct#map-theme/default-dark-theme).
 
 Тема карты не изменится при переключении системной темы устройства.
 
 ```tsx
-import { Fixed, MapAppearance, MapTheme } from '@2gis/dgis-mobile-sdk-full';
-
-const mapAppearance = MapAppearance.fixed(
-  new Fixed({ theme: MapTheme.defaultDarkTheme }),
-);
+import { MapAppearance, MapTheme } from '@2gis/dgis-mobile-sdk-full';
+const mapAppearance = MapAppearance.fixed({ theme: MapTheme.defaultDarkTheme() });
 ```
 
 </TabItem>
@@ -104,29 +111,19 @@ const mapAppearance = MapAppearance.fixed(
 Если приложение хранит выбранный режим строковым значением, преобразуйте его в [MapAppearance](/react-native/sdk/reference/stable/typeAlias#map-appearance) с помощью общей функции:
 
 ```tsx
-import {
-  BySystem,
-  Fixed,
-  MapAppearance,
-  MapTheme,
-} from '@2gis/dgis-mobile-sdk-full';
+import { MapAppearance, MapTheme } from '@2gis/dgis-mobile-sdk-full';
 import type { MapAppearance as SdkMapAppearance } from '@2gis/dgis-mobile-sdk-full';
-
 type MapThemeMode = 'system' | 'light' | 'dark';
-
 function createMapAppearance(mode: MapThemeMode): SdkMapAppearance {
-  const lightTheme = MapTheme.defaultTheme;
-  const darkTheme = MapTheme.defaultDarkTheme;
-
+  const lightTheme = MapTheme.defaultTheme();
+  const darkTheme = MapTheme.defaultDarkTheme();
   switch (mode) {
     case 'system':
-      return MapAppearance.bySystem(
-        new BySystem({ light: lightTheme, dark: darkTheme }),
-      );
+      return MapAppearance.bySystem({ light: lightTheme, dark: darkTheme });
     case 'light':
-      return MapAppearance.fixed(new Fixed({ theme: lightTheme }));
+      return MapAppearance.fixed({ theme: lightTheme });
     case 'dark':
-      return MapAppearance.fixed(new Fixed({ theme: darkTheme }));
+      return MapAppearance.fixed({ theme: darkTheme });
   }
 }
 ```
@@ -136,11 +133,9 @@ function createMapAppearance(mode: MapThemeMode): SdkMapAppearance {
 Чтобы задать начальную тему карты, передайте `mapAppearance` в `MapControllerOptions`. Тема будет применена при создании карты, в том числе к фону загрузочного слоя `MapView`.
 
 ```tsx
-import { MapControllerOptions } from '@2gis/dgis-mobile-sdk-full';
-
-const options = new MapControllerOptions({
+const options = {
   mapAppearance: createMapAppearance('system'),
-});
+};
 ```
 
 ### После создания карты {#switch-theme-after-map-creation}
@@ -149,15 +144,12 @@ const options = new MapControllerOptions({
 
 ```tsx
 import type { Map } from '@2gis/dgis-mobile-sdk-full';
-
 function setSystemTheme(map: Map) {
   map.appearance = createMapAppearance('system');
 }
-
 function setLightTheme(map: Map) {
   map.appearance = createMapAppearance('light');
 }
-
 function setDarkTheme(map: Map) {
   map.appearance = createMapAppearance('dark');
 }
@@ -173,7 +165,6 @@ function setDarkTheme(map: Map) {
 import { MapAppearanceKind } from '@2gis/dgis-mobile-sdk-full';
 import type { Color, MapAppearance } from '@2gis/dgis-mobile-sdk-full';
 import type { ColorSchemeName } from 'react-native';
-
 function getLoadingBackground(
   mapAppearance: MapAppearance,
   colorScheme: ColorSchemeName,
@@ -197,10 +188,8 @@ function getLoadingBackground(
 
 ```tsx
 import { AttributeValue, type Map } from '@2gis/dgis-mobile-sdk-full';
-
 function hideCustomSublayer(map: Map) {
   const attributes = map.sublayerAttributes('custom_objects');
-
   attributes.setAttributeValues(
     [
       ['visible', AttributeValue.boolean(false)],
@@ -209,7 +198,6 @@ function hideCustomSublayer(map: Map) {
     [],
   );
 }
-
 function resetCustomSublayer(map: Map) {
   map.sublayerAttributes('custom_objects').removeAttribute('visible');
 }
