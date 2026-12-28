@@ -3,6 +3,30 @@ sidebar: androidsdk
 ---
 # Релизы
 
+## 14.4.0 (2026-12-24)
+
+### 🌟 Новые возможности
+
+* Добавлена поддержка горнолыжных участков в маршрутах в поддерживаемых регионах. В [Route.sportTracks](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route/val-sport-tracks) доступны данные об участках трассы: [RouteSportTrack](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-sport-track) содержит тип трассы ([RouteSportTrackType](/android/sdk/reference/stable/enumeration#ru.dgis.sdk.routing.route-sport-track-type)) и её сложность, а [RouteSportTrackRouteLongAttribute](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-sport-track-route-long-attribute) — расположение участков на маршруте в виде элементов [RouteSportTrackRouteLongEntry](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-sport-track-route-long-entry). Обновлены окрашивание линии маршрута и отображение сложности в выносках маршрута.
+* [RouteMapObjectDisplayFlag.SPORT_TRACKS](/android/sdk/reference/stable/enumeration#ru.dgis.sdk.map.route-map-object-display-flag/sport-tracks) и [RoutePointKind.SKI_SLOPE](/android/sdk/reference/stable/enumeration#ru.dgis.sdk.map.route-point-kind/ski-slope) — значения для отображения начала и конца горнолыжных трасс на маршруте.
+* [DistanceMatrix](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.distance-matrix) — API для онлайн-расчёта расстояний и времени в пути между заданными парами точек. Метод [findRouteInfos()](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.distance-matrix/find-route-infos) принимает [DistanceMatrixOptions](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.distance-matrix-options) со списком пар точек и параметрами маршрутизации. Для работы нужен доступ к [Distance Matrix API](/api/navigation/distance-matrix/overview).
+* [DistanceMatrixRouteInfoResult](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.distance-matrix-route-info-result), [DistanceMatrixRouteInfo](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.distance-matrix-route-info) и [DistanceMatrixRouteError](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.distance-matrix-route-error) — результаты расчёта матрицы расстояний. Для каждой пары возвращаются длина маршрута и время в пути либо причина ошибки из [DistanceMatrixError](/android/sdk/reference/stable/enumeration#ru.dgis.sdk.routing.distance-matrix-error). Порядок результатов соответствует порядку пар в запросе. Ошибка расчёта отдельной пары не прерывает обработку остальных.
+
+### 🛠 Исправления
+
+* Исправлена обработка пустых списков и нулевых идентификаторов объектов в онлайн- и офлайн-поиске по справочнику. Для нулевого идентификатора также не выполняется лишний запрос при подготовке звукового оповещения о прибытии.
+* Исправлено повторное включение кнопки приближения при перемещении карты на максимальном уровне масштабирования.
+* Исправлено покадровое перемещение объектов через [MapObjectPreRenderProcessor](/android/sdk/reference/stable/interface#ru.dgis.sdk.map.map-object-pre-render-processor): временная коррекция положения не перезаписывает исходную позицию, а после отключения обработчика учитываются изменения геометрии, накопленные между кадрами.
+* В дашборд навигатора Android Compose добавлена иконка переключения мини-карты. Исправлен цвет кнопки для закрытия карточки объекта справочника.
+
+### 🗺 Изменения в стилях карты
+
+Повторно выгрузите стили, чтобы отображались горнолыжные участки маршрутов:
+
+* `s_dvg_pedestrian_ski_slope_route` — градиентная линия маршрута со стрелками в направлении спуска и отдельной подложкой. Настройте активное (`selected = true`) и неактивное (`selected = false`) состояния для вариантов с иммерсивными дорогами и без них. В активном состоянии используются пять цветов по сложности трассы. В неактивном все пять цветовых значений должны быть заданы одинаково, иначе сегменты с незаданным цветом будут чёрными.
+* Начиная с 16-го уровня масштабирования настройте для линии режимы окклюзии `Back` и `Front`. Для `Front` рекомендуется прозрачность `0.4`.
+* `s_dvg_route_ski_slope_entry` и `s_dvg_route_ski_slope_exit` — слои иконок начала и конца горнолыжного участка в папке **Dynamic objects**. Настройте размеры, приоритеты иконок и подписей, шрифты и уровни масштабирования, начиная с которых они отображаются. Отключите наложение иконок друг на друга на вкладке **Расположение**.
+
 ## 14.3.0 (2026-11-10)
 
 ### 🌟 Новые возможности

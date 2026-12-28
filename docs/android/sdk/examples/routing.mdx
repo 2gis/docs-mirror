@@ -285,6 +285,34 @@ val routeSearchOptions = RouteSearchOptions(publicTransport = publicTransportOpt
 
 Передайте готовые параметры `routeSearchOptions` в вызов функции `findRoute()` при [построении маршрута](#building-route).
 
+#### Иконка вкладки для маршрута с канатной дорогой {#public-transport-tab-icon}
+
+Если найденный маршрут включает проезд по канатной дороге, на вкладке общественного транспорта на экране поиска проезда можно показывать иконку вагончика вместо автобуса. Для выбора иконки получите [BriefRouteInfo](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.brief-route-info) с помощью метода [TrafficRouter.findBriefRouteInfos()](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.traffic-router/find-brief-route-infos).
+
+В `extraInfo` выберите вариант `asPublicTransport` и проверьте список [PublicBriefRouteInfo.publicTransportInfos](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.public-brief-route-info). Если в списке есть элемент с типом `PublicTransportType.CABLE_CAR`, в маршруте есть проезд по канатной дороге.
+
+В примере `PublicTransportTabIcon` — тип приложения для выбора иконки. Сопоставьте его значения с изображениями автобуса и вагончика в панели вкладок вашего приложения:
+
+```kotlin
+enum class PublicTransportTabIcon {
+    BUS,
+    CABLE_CAR
+}
+
+fun publicTransportTabIcon(briefRouteInfo: BriefRouteInfo?): PublicTransportTabIcon {
+    val hasCableCar = briefRouteInfo?.extraInfo?.asPublicTransport
+        ?.publicTransportInfos?.any { it.type == PublicTransportType.CABLE_CAR } == true
+
+    return if (hasCableCar) {
+        PublicTransportTabIcon.CABLE_CAR
+    } else {
+        PublicTransportTabIcon.BUS
+    }
+}
+```
+
+Передайте в функцию соответствующий результат `findBriefRouteInfos()`. Если `transportTypes` в параметрах запроса задан явно, включите в него `PublicTransportType.CABLE_CAR`. Пустой список разрешает все поддерживаемые виды транспорта, включая канатные дороги.
+
 ### Для велосипедов {#bicycle-routing}
 
 Чтобы построить маршрут для велосипеда, укажите свойство `bicycle` в [RouteSearchOptions](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-search-options). Дополнительно вы можете настроить параметры построения маршрута [BicycleRouteSearchOptions](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.bicycle-route-search-options):
@@ -363,6 +391,26 @@ val routeSearchOptions = RouteSearchOptions(pedestrian = pedestrianOptions)
 
 Передайте готовые параметры `routeSearchOptions` в вызов функции `findRoute()` при [построении маршрута](#building-route).
 
+#### Спортивные трассы {#pedestrian-sport-tracks}
+
+Начиная с SDK [14.4.0](/android/sdk/releases/latest#1440-2026-12-24), пешеходный маршрут может содержать участки спортивных трасс, если для выбранного региона доступны соответствующие данные. Для построения маршрута используйте `PedestrianRouteSearchOptions`, а сведения о найденных спортивных участках получите из `TrafficRoute.route.sportTracks`.
+
+В примере `startSearchPoint` и `finishSearchPoint` — начальная и конечная точки маршрута:
+
+```kotlin
+val routeSearchOptions = RouteSearchOptions(
+    pedestrian = PedestrianRouteSearchOptions(useIndoor = false)
+)
+
+val routesFuture = trafficRouter.findRoute(
+    startPoint = startSearchPoint,
+    finishPoint = finishSearchPoint,
+    routeSearchOptions = routeSearchOptions
+)
+```
+
+Получение данных о спортивных участках и отображение маршрута показаны в [общем примере](#sport-tracks).
+
 ### Исключение областей {#excluded-areas}
 
 Чтобы исключить определённую область при построении маршрута, создайте объект [ExcludedArea](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.excluded-area) со следующими параметрами:
@@ -390,6 +438,60 @@ val polygonExcludedArea = ExcludedArea(
     points = points
 )
 ```
+
+## Спортивные трассы в пешеходных маршрутах {#sport-tracks}
+
+Начиная с SDK [14.4.0](/android/sdk/releases/latest#1440-2026-12-24), данные о спортивных участках пешеходного маршрута доступны в [Route.sportTracks](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route/val-sport-tracks). В примере ниже показана обработка результата поиска с [PedestrianRouteSearchOptions](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.pedestrian-route-search-options).
+
+Свойство `entries` возвращает элементы [RouteSportTrackRouteLongEntry](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-sport-track-route-long-entry):
+
+* `point` — расстояние от начала маршрута до начала участка.
+* `length` — длина участка.
+* `value` — данные [RouteSportTrack](/android/sdk/reference/stable/class#ru.dgis.sdk.routing.route-sport-track): тип `type` и сложность `trailRating`, которая может отсутствовать.
+
+Тип [RouteSportTrackType](/android/sdk/reference/stable/enumeration#ru.dgis.sdk.routing.route-sport-track-type) принимает значения `SKI_SLOPE` для горнолыжной трассы, `FREE_RIDE` для фрирайда и `NONE` для участков без спортивной трассы. Если спортивных участков в маршруте нет, после фильтрации `NONE` список будет пустым.
+
+Для отображения линии маршрута используйте флаг [RouteMapObjectDisplayFlag.ROUTE_PARTS](/android/sdk/reference/stable/enumeration#ru.dgis.sdk.map.route-map-object-display-flag/route-parts), а для значков начала и конца спортивных участков — [RouteMapObjectDisplayFlag.SPORT_TRACKS](/android/sdk/reference/stable/enumeration#ru.dgis.sdk.map.route-map-object-display-flag/sport-tracks). Пример также включает значки старта и финиша маршрута. Если вы задаёте собственный набор `displayFlags`, добавьте в него все необходимые флаги.
+
+```kotlin
+import java.util.EnumSet
+
+val routeMapObjectSource = RouteMapObjectSource(sdkContext, RouteVisualizationType.NORMAL)
+map.addSource(routeMapObjectSource)
+
+routesFuture.onComplete(
+    resultCallback = { routes ->
+        val trafficRoute = routes.firstOrNull() ?: return@onComplete
+        val sportTracks = trafficRoute.route.sportTracks.entries.filter {
+            it.value.type != RouteSportTrackType.NONE
+        }
+
+        for (entry in sportTracks) {
+            val startMeters = entry.point.distance.millimeters / 1000.0
+            val lengthMeters = entry.length.millimeters / 1000.0
+            val rating = entry.value.trailRating?.toString() ?: "не указана"
+            println("Тип: ${entry.value.type}, сложность: $rating")
+            println("Начало: $startMeters м, длина: $lengthMeters м")
+        }
+
+        val routeMapObject = RouteMapObject(
+            trafficRoute = trafficRoute,
+            isActive = true,
+            index = RouteIndex(value = 0),
+            displayFlags = EnumSet.of(
+                RouteMapObjectDisplayFlag.ROUTE_PARTS,
+                RouteMapObjectDisplayFlag.START_POINT,
+                RouteMapObjectDisplayFlag.FINISH_POINT,
+                RouteMapObjectDisplayFlag.SPORT_TRACKS
+            )
+        )
+        routeMapObjectSource.addObject(routeMapObject)
+    },
+    errorCallback = { error -> println("Не удалось построить маршрут: $error") }
+)
+```
+
+Сохраните `routeMapObjectSource`, чтобы управлять отображаемым маршрутом. Чтобы отрисовать горнолыжные участки и их значки, подключите обновлённый стиль со слоями `s_dvg_pedestrian_ski_slope_route`, `s_dvg_route_ski_slope_entry` и `s_dvg_route_ski_slope_exit`. Подробнее см. в разделе [Изменения в стилях карты для SDK 14.4.0](/android/sdk/releases/latest#1440-2026-12-24).
 
 ## Готовый маршрут {#using-ready-route}
 

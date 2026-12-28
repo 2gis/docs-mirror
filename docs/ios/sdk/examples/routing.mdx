@@ -296,6 +296,34 @@ let routeSearchOptions = RouteSearchOptions.publicTransport(publicTransportOptio
 
 Передайте готовые параметры `routeSearchOptions` в вызов функции `findRoute()` при [построении маршрута](#building-route).
 
+#### Иконка вкладки для маршрута с канатной дорогой {#public-transport-tab-icon}
+
+Если найденный маршрут включает проезд по канатной дороге, на вкладке общественного транспорта на экране поиска проезда можно показывать иконку вагончика вместо автобуса. Для выбора иконки получите [BriefRouteInfo](/ios/sdk/reference/stable/struct#brief-route-info) с помощью метода [TrafficRouter.findBriefRouteInfos()](/ios/sdk/reference/stable/class#traffic-router/find-brief-route-infos).
+
+В `extraInfo` выберите вариант `.publicTransport` и проверьте список [PublicBriefRouteInfo.publicTransportInfos](/ios/sdk/reference/stable/struct#public-brief-route-info). Если в списке есть элемент с типом `PublicTransportType.cableCar`, в маршруте есть проезд по канатной дороге.
+
+В примере `PublicTransportTabIcon` — тип приложения для выбора иконки. Сопоставьте его значения с изображениями автобуса и вагончика в панели вкладок вашего приложения:
+
+```swift
+enum PublicTransportTabIcon {
+    case bus
+    case cableCar
+}
+
+func publicTransportTabIcon(for briefRouteInfo: BriefRouteInfo?) -> PublicTransportTabIcon {
+    guard let briefRouteInfo,
+          case let .publicTransport(publicInfo) = briefRouteInfo.extraInfo else {
+        return .bus
+    }
+
+    return publicInfo.publicTransportInfos.contains { $0.type == .cableCar }
+        ? .cableCar
+        : .bus
+}
+```
+
+Передайте в функцию соответствующий результат `findBriefRouteInfos()`. Если `transportTypes` в параметрах запроса задан явно, включите в него `.cableCar`. Пустой набор разрешает все поддерживаемые виды транспорта, включая канатные дороги.
+
 ### Для велосипедов {#bicycle-routing}
 
 Чтобы построить маршрут для велосипеда, укажите свойство `bicycle` в [RouteSearchOptions](/ios/sdk/reference/stable/enumeration#route-search-options). Дополнительно вы можете настроить параметры построения маршрута [BicycleRouteSearchOptions](/ios/sdk/reference/stable/struct#bicycle-route-search-options):
@@ -374,6 +402,26 @@ let routeSearchOptions = RouteSearchOptions.pedestrian(pedestrianOptions)
 
 Передайте готовые параметры `routeSearchOptions` в вызов функции `findRoute()` при [построении маршрута](#building-route).
 
+#### Спортивные трассы {#pedestrian-sport-tracks}
+
+Начиная с SDK [14.4.0](/ios/sdk/releases/latest#1440-2026-12-24), пешеходный маршрут может содержать участки спортивных трасс, если для выбранного региона доступны соответствующие данные. Для построения маршрута используйте `PedestrianRouteSearchOptions`, а сведения о найденных спортивных участках получите из `TrafficRoute.route.sportTracks`.
+
+В примере `startPoint` и `finishPoint` — начальная и конечная точки маршрута:
+
+```swift
+let routeSearchOptions = RouteSearchOptions.pedestrian(
+    PedestrianRouteSearchOptions(useIndoor: false)
+)
+
+let routesFuture = trafficRouter.findRoute(
+    startPoint: startPoint,
+    finishPoint: finishPoint,
+    routeSearchOptions: routeSearchOptions
+)
+```
+
+Получение данных о спортивных участках и отображение маршрута показаны в [общем примере](#sport-tracks).
+
 ### Исключение областей {#excluded-areas}
 
 Чтобы исключить определённую область при построении маршрута, создайте объект [ExcludedArea](/ios/sdk/reference/stable/struct#excluded-area) со следующими параметрами:
@@ -401,6 +449,61 @@ let polygonExcludedArea = ExcludedArea(
     points: points
 )
 ```
+
+## Спортивные трассы в пешеходных маршрутах {#sport-tracks}
+
+Начиная с SDK [14.4.0](/ios/sdk/releases/latest#1440-2026-12-24), данные о спортивных участках пешеходного маршрута доступны в [Route.sportTracks](/ios/sdk/reference/stable/class#route/var-sport-tracks). В примере ниже показана обработка результата поиска с [PedestrianRouteSearchOptions](/ios/sdk/reference/stable/struct#pedestrian-route-search-options).
+
+Свойство `entries` возвращает элементы [RouteSportTrackRouteLongEntry](/ios/sdk/reference/stable/struct#route-sport-track-route-long-entry):
+
+* `point` — расстояние от начала маршрута до начала участка.
+* `length` — длина участка.
+* `value` — данные [RouteSportTrack](/ios/sdk/reference/stable/struct#route-sport-track): тип `type` и сложность `trailRating`, которая может отсутствовать.
+
+Тип [RouteSportTrackType](/ios/sdk/reference/stable/enumeration#route-sport-track-type) принимает значения `.skiSlope` для горнолыжной трассы, `.freeRide` для фрирайда и `.none` для участков без спортивной трассы. Если спортивных участков в маршруте нет, после фильтрации `.none` список будет пустым.
+
+Для отображения линии маршрута используйте флаг [RouteMapObjectDisplayFlagOptionSet.routeParts](/ios/sdk/reference/stable/struct#route-map-object-display-flag-option-set/static-let-route-parts), а для значков начала и конца спортивных участков — [RouteMapObjectDisplayFlagOptionSet.sportTracks](/ios/sdk/reference/stable/struct#route-map-object-display-flag-option-set/static-let-sport-tracks). Пример также включает значки старта и финиша маршрута. Если вы задаёте собственный набор `displayFlags`, добавьте в него все необходимые флаги.
+
+```swift
+let routeMapObjectSource = RouteMapObjectSource(
+    context: sdk.context,
+    routeVisualizationType: .normal
+)
+map.addSource(source: routeMapObjectSource)
+
+self.routeSearchCancellable = routesFuture.sinkOnMainThread(
+    receiveValue: { routes in
+        guard let trafficRoute = routes.first else { return }
+        let sportTracks = trafficRoute.route.sportTracks.entries.filter {
+            $0.value.type != .none
+        }
+
+        for entry in sportTracks {
+            let startMeters = Double(entry.point.distance.millimeters) / 1000.0
+            let lengthMeters = Double(entry.length.millimeters) / 1000.0
+            let rating = entry.value.trailRating.map { String($0) } ?? "не указана"
+            print("Тип: \(entry.value.type), сложность: \(rating)")
+            print("Начало: \(startMeters) м, длина: \(lengthMeters) м")
+        }
+
+        let routeMapObject = RouteMapObject(
+            trafficRoute: trafficRoute,
+            isActive: true,
+            index: RouteIndex(value: 0),
+            displayFlags: [
+                .routeParts,
+                .startPoint,
+                .finishPoint,
+                .sportTracks
+            ]
+        )
+        routeMapObjectSource.addObject(item: routeMapObject)
+    },
+    failure: { error in print("Не удалось построить маршрут: \(error)") }
+)
+```
+
+Сохраните `routeMapObjectSource`, чтобы управлять отображаемым маршрутом, а `routeSearchCancellable` — до завершения запроса. Чтобы отрисовать горнолыжные участки и их значки, подключите обновлённый стиль со слоями `s_dvg_pedestrian_ski_slope_route`, `s_dvg_route_ski_slope_entry` и `s_dvg_route_ski_slope_exit`. Подробнее см. в разделе [Изменения в стилях карты для SDK 14.4.0](/ios/sdk/releases/latest#1440-2026-12-24).
 
 ## Готовый маршрут {#using-ready-route}
 

@@ -3,6 +3,31 @@ sidebar: iossdk
 ---
 # Релизы
 
+## 14.4.0 (2026-12-24)
+
+### 🌟 Новые возможности
+
+* Добавлена поддержка горнолыжных участков в маршрутах в поддерживаемых регионах. В [Route.sportTracks](/ios/sdk/reference/stable/class#route/var-sport-tracks) доступны данные об участках трассы: [RouteSportTrack](/ios/sdk/reference/stable/struct#route-sport-track) содержит тип трассы ([RouteSportTrackType](/ios/sdk/reference/stable/enumeration#route-sport-track-type)) и её сложность, а [RouteSportTrackRouteLongAttribute](/ios/sdk/reference/stable/class#route-sport-track-route-long-attribute) — расположение участков на маршруте в виде элементов [RouteSportTrackRouteLongEntry](/ios/sdk/reference/stable/struct#route-sport-track-route-long-entry). Обновлены окрашивание линии маршрута и отображение сложности в выносках маршрута.
+* [RouteMapObjectDisplayFlag.sportTracks](/ios/sdk/reference/stable/enumeration#route-map-object-display-flag/sport-tracks) и [RoutePointKind.skiSlope](/ios/sdk/reference/stable/enumeration#route-point-kind/ski-slope) — значения для отображения начала и конца горнолыжных трасс на маршруте.
+* В [DirectorySearchViewConfiguration](/ios/sdk/reference/stable/struct#directory-search-view-configuration) добавлены `transportMode` для отображения иконки транспорта рядом с метрикой объекта и `objectMetricUpdates` для обновления метрик после асинхронного получения данных. Вместе с `objectMetricSource` это позволяет показывать в поисковой выдаче, например, рассчитанное через Distance Matrix время в пути. Для настройки иконок используйте `DirectoryViewTheme.SearchResultItemViewTheme.transportIcons`.
+* [DistanceMatrix](/ios/sdk/reference/stable/class#distance-matrix) — API для онлайн-расчёта расстояний и времени в пути между заданными парами точек. Метод [findRouteInfos()](/ios/sdk/reference/stable/class#distance-matrix/find-route-infos) принимает [DistanceMatrixOptions](/ios/sdk/reference/stable/struct#distance-matrix-options) со списком пар точек и параметрами маршрутизации. Для работы нужен доступ к [Distance Matrix API](/api/navigation/distance-matrix/overview).
+* [DistanceMatrixRouteInfoResult](/ios/sdk/reference/stable/enumeration#distance-matrix-route-info-result), [DistanceMatrixRouteInfo](/ios/sdk/reference/stable/struct#distance-matrix-route-info) и [DistanceMatrixRouteError](/ios/sdk/reference/stable/struct#distance-matrix-route-error) — результаты расчёта матрицы расстояний. Для каждой пары возвращаются длина маршрута и время в пути либо причина ошибки из [DistanceMatrixError](/ios/sdk/reference/stable/enumeration#distance-matrix-error). Порядок результатов соответствует порядку пар в запросе. Ошибка расчёта отдельной пары не прерывает обработку остальных.
+
+### 🛠 Исправления
+
+* Исправлена обработка пустых списков и нулевых идентификаторов объектов в онлайн- и офлайн-поиске по справочнику. Для нулевого идентификатора также не выполняется лишний запрос при подготовке звукового оповещения о прибытии.
+* Исправлено повторное включение кнопки приближения при перемещении карты на максимальном уровне масштабирования.
+* Исправлено покадровое перемещение объектов через [MapObjectPreRenderProcessor](/ios/sdk/reference/stable/interface#map-object-pre-render-processor): временная коррекция положения не перезаписывает исходную позицию, а после отключения обработчика учитываются изменения геометрии, накопленные между кадрами.
+* Исправлена работа динамических фильтров в [DirectorySearchView](/ios/sdk/reference/stable/struct#directory-search-view): учитываются все значения выбранного фильтра, а элементы с совпадающими тегами корректно обрабатываются независимо друг от друга.
+
+### 🗺 Изменения в стилях карты
+
+Повторно выгрузите стили, чтобы отображались горнолыжные участки маршрутов:
+
+* `s_dvg_pedestrian_ski_slope_route` — градиентная линия маршрута со стрелками в направлении спуска и отдельной подложкой. Настройте активное (`selected = true`) и неактивное (`selected = false`) состояния для вариантов с иммерсивными дорогами и без них. В активном состоянии используются пять цветов по сложности трассы. В неактивном все пять цветовых значений должны быть заданы одинаково, иначе сегменты с незаданным цветом будут чёрными.
+* Начиная с 16-го уровня масштабирования настройте для линии режимы окклюзии `Back` и `Front`. Для `Front` рекомендуется прозрачность `0.4`.
+* `s_dvg_route_ski_slope_entry` и `s_dvg_route_ski_slope_exit` — слои иконок начала и конца горнолыжного участка в папке **Dynamic objects**. Настройте размеры, приоритеты иконок и подписей, шрифты и уровни масштабирования, начиная с которых они отображаются. Отключите наложение иконок друг на друга на вкладке **Расположение**.
+
 ## 14.3.0 (2026-11-10)
 
 ### 🌟 Новые возможности
