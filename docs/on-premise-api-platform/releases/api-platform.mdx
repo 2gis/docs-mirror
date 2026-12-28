@@ -5,6 +5,35 @@ sidebar: on-premise-api-platform
 
 Чтобы установить сервисы API-платформы версии 2.44.0 и выше, установите [утилиту 2GIS CLI версии 3](/on-premise-api-platform/releases/dgcli-releases#v3) и следуйте инструкциям по обновлению.
 
+## 2.63.0
+
+Дата релиза: 2026-12-23
+
+<h3 id="dependencies_v2.63.0">Зависимости</h3>
+
+Перед обновлением любого сервиса в составе API-платформы версии 2.63.0 убедитесь, что установлены компоненты-зависимости нужных версий:
+
+| <div style={{"width":"200px"}}>Компонент</div> | Минимальная версия |
+| ---------------------------------------- | ------ |
+| Утилита 2GIS CLI                         | [3](/on-premise-api-platform/releases/dgcli-releases#v3)      |
+| Базовые сервисы                          | [2.12.0](/on-premise-api-platform/releases/core#2120)  |
+
+Подробнее см. в разделе **Обновление** текущей документации.
+
+<h3 id="new_v2.63.0">Новое</h3>
+
+| <div style={{"width":"170px"}}>Сервис</div> | Изменения |
+| --- | --- |
+| API карт<br />(MapGL JS API) | См. [полный список изменений](/mapgl/releases#v1841) с версии 1.82.0 по версию 1.84.1. |
+| API навигации<br />(Navi-Back) | <ul><li>Добавлены параметры:<ul><li>`naviback.etaDisplayOptions` — переопределяет настройки отображения расчётного времени прибытия верхнего уровня (`etaDisplayOptions`).</li><li>`naviback.maxRoutesLength` — максимальная длина маршрута в метрах для каждого типа маршрута.</li></ul></li><li>В блоке параметров `etaDisplayOptions` теперь можно указать правила отображения расчётного времени прибытия по временным интервалам.</li></ul>См. [пример values.yaml на GitHub](https://github.com/2gis/on-premise-helm-charts/blob/Platform-2.63.0/charts/navi-back/values.yaml). |
+| API навигации<br />(Navi-Router) | Добавлен параметр `router.disabledFeatures.simpleBinary`, который позволяет отклонять простые запросы в бинарном формате. См. [пример values.yaml на GitHub](https://github.com/2gis/on-premise-helm-charts/blob/Platform-2.63.0/charts/navi-router/values.yaml). |
+
+<h3 id="bugfix_v2.63.0">Исправленные ошибки/Улучшения</h3>
+
+| <div style={{"width":"170px"}}>Сервис</div> | Изменения |
+| --- | --- |
+| API поиска<br />(Search API v8) | Исправлена ошибка маппинга параметра `customCAs.bundle` в секцию `resources` в `segment-detector-deployment.yaml`, из-за которой блок `resources` формировался некорректно. |
+
 ## 2.62.0
 
 Дата релиза: 2026-12-02

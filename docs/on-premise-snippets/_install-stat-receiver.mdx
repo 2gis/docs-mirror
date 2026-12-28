@@ -65,7 +65,6 @@
 
    initializeTopics:
      enabled: true
-   topicsPrefix: 'stat_master_'
    ```
 
     </details>
@@ -89,7 +88,6 @@
          * `password`: пароль для подключения к Kafka. Требуется, если в поле `secretName` пустое значение.
 
    * `initializeTopics.enabled`: включите, чтобы сервис сбора статистики создал необходимые топики в Kafka при первом запуске.
-   * `topicsPrefix`: префикс для имен топиков, которые будут созданы в Kafka. См. имя топика, которое вы задали в параметре `kafka.stats.topic` в [конфигурационном файле сервиса API-ключей](/on-premise-api-platform/installation#install-keys): префикс — начальная часть имени топика до `type.401` (фиксированная часть имени).
 
 2. Установите сервис с помощью Helm, используя подготовленный конфигурационный файл `values-stat-receiver.yaml`:
 
