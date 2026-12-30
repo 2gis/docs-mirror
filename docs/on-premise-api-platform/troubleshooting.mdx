@@ -1,0 +1,358 @@
+---
+sidebar: on-premise-api-platform
+---
+
+# Решение проблем
+
+В этом разделе собраны частые проблемы при работе с сервисами поиска On-Premise и способы их решения. Сервисы поиска включают Catalog APIs и поисковый движок Search API. Подробнее об архитектуре сервисов поиска см. в разделе [Архитектура API поиска](/on-premise-api-platform/architecture/search).
+
+## Коды ошибок
+
+Сервер возвращает код `200`, даже если в запросе есть ошибка. Смотрите код ошибки в поле `meta.code` ответа, например:
+
+```json
+{
+  "meta": {
+      "api_version": "3.0.18718",
+      "code": 403,
+      "error": {
+          "message": "The license to use the service has expired",
+          "type": "licenseExpired"
+      },
+      "issue_date": "20250930"
+  }
+}
+```
+
+| Код | Описание | Решение |
+|-----|----------|---------|
+| `400` или `404`<br />(в зависимости от версии API) | Некорректный endpoint или значения параметров запроса. | Проверьте описание ошибки в поле `error.message` и обратитесь к документации нужного сервиса поиска с описанием доступных методов и параметров: [API поиска On-Premise](/on-premise-api-platform/overview/summary#search). Подробнее см. в разделе [Ошибки в параметрах запросов](#request-context-errors). |
+| `403` | Некорректный API-ключ, метод не разрешён для API-ключа или истёк срок действия лицензии. | Проверьте API-ключ и доступные ему методы в Менеджере Платформы, а также состояние лицензии. Подробнее см. в разделах [Некорректный API-ключ](#incorrect-key), [Метод не разрешён для API-ключа](#method-not-allowed) и [Истёк срок действия лицензии или сервис лицензий недоступен](#license-expired). |
+| `408` | Поисковый движок Search API слишком долго выполняет запрос. | См. раздел [Поисковый движок Search API слишком долго выполняет запрос](#search-timeout). |
+| `500` | Внутренняя ошибка сервера при обращении к Search API или PostgreSQL. | См. раздел [Внутренняя ошибка сервера](#internal-error). |
+
+## Внутренняя ошибка сервера {#internal-error}
+
+Пример ответа:
+
+```json
+{
+  "meta": {
+    "api_version": "3.0.21981",
+    "code": 500,
+    "error": {
+      "message": "Internal Server Error",
+      "type": "internalError"
+    },
+    "issue_date": "20261202"
+  }
+}
+```
+
+Ошибка возникает при проблемах обращения Catalog APIs к сервисам-источникам данных: поисковому движку Search API или базе данных каталога (СУБД PostgreSQL).
+
+Чтобы уточнить контекст ошибки, отфильтруйте события в логах Catalog APIs по признаку `"level": "Error"` или по пути проблемного запроса, например:
+
+```
+/3.0/items?key=API_KEY&viewpoint1=52.293126%2C54.900773&viewpoint2=52.297969%2C54.900499&locale=ru_RU
+```
+
+### Ошибка соединения с Search API {#search-connection}
+
+Если при отправке запроса не установлено соединение с сервисом Search API, в логах появится сообщение:
+
+```
+Error during processing of request http://request_url. Error message: Sapphire runtime exception. ...
+```
+
+Проверьте:
+
+* Состояние подов и контейнеров Search API — они должны быть в статусах `Running` или `Ready`.
+* Загруженность по CPU/RAM подов Search API и worker-нод кластера Kubernetes, на которых они запущены, а также наличие событий Out Of Memory (OOM) в подах Search API. При OOM или нехватке ресурсов увеличьте число реплик Search API (или лимиты памяти API-контейнера при только OOM) или CPU/RAM на worker-нодах. При масштабировании количества реплик учитывайте свободные ресурсы worker-нод.
+* Адрес сервиса Search API в параметре `search.url` конфигурационного файла `values-catalog.yaml`. Подробнее см. в разделе [Установка сервиса Catalog APIs](/on-premise-api-platform/installation#install-catalog-apis).
+* Стабильность канала связи между worker-нодами кластера Kubernetes, а также наличие блокирующих соединение сетевых политик в кластере Kubernetes и связанной инфраструктуре.
+
+### Превышен лимит запросов, ожидающих соединения с Search API {#max-open-requests}
+
+Если превышен размер буфера для запросов, ожидающих свободного соединения с сервисом Search API, в логах появится сообщение:
+
+```
+Exceeded configured max-open-requests value of [128] ...
+```
+
+Реплик Catalog APIs не хватает для текущей нагрузки — увеличьте их число с учётом:
+
+* Свободных ресурсов на worker-нодах кластера Kubernetes — для дополнительных реплик подов Catalog APIs.
+* Лимита соединений с PostgreSQL. Учитывайте, сколько соединений доступно серверу PostgreSQL и сколько нужно дополнительным репликам Catalog APIs (их число задаётся в блоке параметров [Helm-чарта](https://github.com/2gis/on-premise-helm-charts/blob/master/charts/catalog-api/README.md) `api.postgres.poolSize`), а также свободную RAM для обработки новых соединений сервером PostgreSQL.
+* Текущей нагрузки на поды Search API. Если утилизация ресурсов CPU подами сервиса Search API превышает 80%, увеличьте число его реплик с учётом доступных ресурсов worker-нод кластера Kubernetes.
+
+:::note[Рекомендация]
+
+Не изменяйте значение параметра `max-open-requests` — в стандартных параметрах Helm-чарта `catalog-api` подобрано оптимальное значение.
+
+:::
+
+### Превышено время ожидания подключения к PostgreSQL {#postgres-connection-timeout}
+
+Если превышено время ожидания подключения к серверу PostgreSQL, в логах появляется сообщение:
+
+```
+Error during processing of request http://request_url. Error message: branch-db - Connection is not available, request timed out ...
+```
+
+Проверьте статистику пула соединений с базой данных (`total`, `active`, `idle`, `waiting`). Она публикуется в событии лога Catalog APIs и доступна в виде метрик для мониторинга:
+
+```
+# HELP hikaricp_active_connections Active connections
+# TYPE hikaricp_active_connections gauge
+hikaricp_active_connections{pool="branch-db",} %FLOAT%
+# HELP hikaricp_idle_connections Idle connections
+# TYPE hikaricp_idle_connections gauge
+hikaricp_idle_connections{pool="branch-db",} %FLOAT%
+# HELP hikaricp_pending_threads Pending threads
+# TYPE hikaricp_pending_threads gauge
+hikaricp_pending_threads{pool="branch-db",} %FLOAT%
+# HELP hikaricp_connections The number of current connections
+# TYPE hikaricp_connections gauge
+hikaricp_connections{pool="branch-db",} %FLOAT%
+# HELP hikaricp_max_connections Max connections
+# TYPE hikaricp_max_connections gauge
+hikaricp_max_connections{pool="branch-db",} %FLOAT%
+# HELP hikaricp_min_connections Min connections
+# TYPE hikaricp_min_connections gauge
+hikaricp_min_connections{pool="branch-db",} %FLOAT%
+```
+
+Если количество запросов, которые ожидают соединения (статус `waiting`, метрика `hikaricp_pending_threads`), стабильно больше нуля, проверьте:
+
+* Производительность сервера PostgreSQL — загрузку CPU (показатели `user time` и `iowait`, для виртуальных машин — `steal time`). Если CPU не хватает или чтение с дисков медленное, запросы в занятых соединениях (статус `active`) могут выполняться долго — соединение долго не освобождается (статус `idle`). В результате запросы в очереди могут завершаться по таймауту, если не получат свободное соединение за отведённое время (по умолчанию 3 секунды, см. параметр `api.postgres.queryTimeout` [Helm-чарта](https://github.com/2gis/on-premise-helm-charts/blob/master/charts/catalog-api/README.md) `catalog-api`).
+* Загруженность по CPU подов Catalog APIs и worker-нод кластера Kubernetes, на которых они запущены. Если ресурсов CPU не хватает, увеличьте число реплик подов Catalog APIs или количество ресурсов CPU на worker-нодах кластера. При увеличении числа реплик Catalog APIs учитывайте:
+  * свободные ресурсы worker-нод кластера;
+  * число доступных соединений к серверу PostgreSQL и сколько нужно дополнительным репликам Catalog APIs (их число задаётся в блоке параметров [Helm-чарта](https://github.com/2gis/on-premise-helm-charts/blob/master/charts/catalog-api/README.md) `api.postgres.poolSize`);
+  * свободную RAM для обработки новых соединений сервером PostgreSQL.
+
+* Стабильность канала связи между кластером Kubernetes и сервером базы данных — если причины из пунктов выше не подтвердились. Большие сетевые задержки увеличивают время выполнения запросов.
+
+Если в момент возникновения проблемы количество запросов, которые ожидают соединения, равно нулю, проверьте:
+
+* Производительность сервера PostgreSQL — см. первый пункт предыдущего сценария. Если ресурсов не хватает, запросы, которые обрабатывает сервер базы данных, могут выполняться дольше предельного времени ожидания.
+* Стабильность канала связи между кластером Kubernetes и сервером базы данных.
+
+:::note[Рекомендация]
+
+Если долгое ожидание выполнения запросов допустимо, увеличьте значение параметра `api.postgres.queryTimeout`. Убедитесь, что оно не противоречит аналогичным настройкам PostgreSQL.
+
+:::
+
+### Ошибка при подключении к PostgreSQL {#postgres-db-error}
+
+Если при подключении к серверу PostgreSQL возникает ошибка, в логах появится сообщение:
+
+```
+Error during processing of request ... Error message: Db error
+```
+
+Последовательно проверьте:
+
+* Состояние сервера PostgreSQL.
+* Правильность IP-адреса или хоста, а также порта сервера PostgreSQL, которые задаются в параметрах `api.postgres.host` и `api.postgres.port` [Helm-чарта](https://github.com/2gis/on-premise-helm-charts/blob/master/charts/catalog-api/README.md) `catalog-api`.
+* Сетевую доступность сервера PostgreSQL с worker-нод кластера Kubernetes и стабильность канала связи между сервером и worker-нодами.
+
+## Поисковый движок Search API слишком долго выполняет запрос {#search-timeout}
+
+Пример ответа:
+
+```json
+{
+  "meta": {
+    "api_version": "3.0.21981",
+    "code": 408,
+    "error": {
+      "message": "Search timeout",
+      "type": "backendException"
+    },
+    "issue_date": "20261209"
+  }
+}
+```
+
+Сервис Search API не выполнил запрос за время, указанное в параметре `api.timeout` [Helm-чарта](https://github.com/2gis/on-premise-helm-charts/blob/master/charts/search-api/README.md) `search-api`.
+
+Проверьте загруженность по CPU подов Search API и worker-нод кластера Kubernetes, на которых они запущены. Если ресурсов CPU не хватает, увеличьте число реплик подов Search API или количество ресурсов CPU на worker-нодах кластера.
+
+:::note[Рекомендация]
+
+Если долгое ожидание выполнения запросов допустимо, увеличьте значение параметра `api.timeout`.
+
+:::
+
+## Ошибки в параметрах запросов {#request-context-errors}
+
+### Неизвестный API-метод {#unknown-method}
+
+Код ответа отличается в зависимости от версии API:
+
+<Tabs queryString="version">
+<TabItem value="v3.0" label="Пример ответа для API v3.0">
+
+```json
+{
+  "meta": {
+    "api_version": "3.0.21981",
+    "code": 400,
+    "error": {
+      "message": "Unknown API method",
+      "type": "unknownMethod"
+    },
+    "issue_date": "20261201"
+  }
+}
+```
+</TabItem>
+<TabItem value="v2.0" label="Пример ответа для API v2.0">
+
+```json
+{
+  "meta": {
+    "api_version": "2.0.21981",
+    "code": 404,
+    "error": {
+      "message": "Method not found",
+      "type": "methodNotFound"
+    },
+    "issue_date": "20261201"
+  }
+}
+```
+</TabItem>
+</Tabs>
+
+Обратитесь к документации нужного сервиса [API поиска](/on-premise-api-platform/overview/summary#search) с описанием доступных методов и параметров.
+
+### Неверные значения параметров запроса {#incorrect-params}
+
+Описание ошибки указано в параметре `error.message` и отличается в зависимости от версии API:
+
+<Tabs queryString="version">
+<TabItem value="v3.0" label="Пример ответа для API v3.0">
+
+```json
+{
+  "meta": {
+    "api_version": "3.0.21981",
+    "code": 400,
+    "error": {
+      "message": "Incorrect values of params: 'id'",
+      "type": "incorrectParams"
+    },
+    "issue_date": "20261201"
+  }
+}
+```
+
+</TabItem>
+<TabItem value="v2.0" label="Пример ответа для API v2.0">
+
+```json
+{
+  "meta": {
+    "api_version": "2.0.21981",
+    "code": 400,
+    "error": {
+      "message": "Invalid id field format.",
+      "type": "paramIsIncorrect"
+    },
+    "issue_date": "20261201"
+  }
+}
+```
+</TabItem>
+</Tabs>
+
+Обратитесь к документации нужного сервиса [API поиска](/on-premise-api-platform/overview/summary#search) с описанием доступных методов и параметров.
+
+## Ошибки API-ключа и лицензии {#api-key-errors}
+
+### Некорректный или заблокированный API-ключ {#incorrect-key}
+
+Пример ответа:
+
+```json
+...
+  "code": 403,
+  "error": {
+    "message": "Authorization error, incorrect key.",
+    "type": "forbidden"
+  },
+...
+```
+
+Создайте действительный API-ключ:
+
+* для версии базовых сервисов 2.12.0 и выше — в Менеджере Платформы: см. раздел [Создание API-ключа](/on-premise-api-platform/platform-manager#creating-api-key);
+* для версии базовых сервисов 2.11.1 и ниже — через веб-интерфейс сервиса API-ключей: см. раздел [Создание API-ключа](/on-premise-api-platform/keys#create-key).
+
+Разблокировать заблокированный ключ можно только через веб-интерфейс сервиса API-ключей (для версии базовых сервисов 2.11.1 и ниже): см. раздел [Блокировка API-ключа](/on-premise-api-platform/keys#block-key).
+
+:::warning
+
+Веб-интерфейс сервиса API-ключей устарел. Для работы с ключами обновите базовые сервисы до версии 2.12.0 и выше и используйте [Менеджер Платформы](/on-premise-api-platform/platform-manager).
+
+:::
+
+Изменение состояния ключа в Catalog APIs может занять некоторое время — синхронизация с сервисом API-ключей выполняется раз в 30 секунд.
+
+### Метод не разрешён для API-ключа {#method-not-allowed}
+
+Пример ответа:
+
+```json
+...
+  "code": 403,
+  "error": {
+    "message": "Method is not allowed for the key. Please, send an email at api@2gis.ru.",
+    "type": "routeForbidden"
+  },
+...
+```
+
+Если это поведение не ожидаемое, включите метод:
+
+* для версии базовых сервисов 2.12.0 и выше — в Менеджере Платформы: см. раздел [Настройка сервисов в ключе](/on-premise-api-platform/platform-manager#managing-services);
+* для версии базовых сервисов 2.11.1 и ниже — через веб-панель администратора: см. раздел [Настройка сервисов в ключе](/on-premise-api-platform/keys#edit-services).
+
+:::warning
+
+Веб-интерфейс сервиса API-ключей устарел. Для работы с ключами обновите базовые сервисы до версии 2.12.0 и выше и используйте [Менеджер Платформы](/on-premise-api-platform/platform-manager).
+
+:::
+
+Изменение состояния ключа в Catalog APIs может занять некоторое время — синхронизация с сервисом API-ключей выполняется раз в 30 секунд.
+
+### Истёк срок действия лицензии или сервис лицензий недоступен {#license-expired}
+
+Пример ответа:
+
+```json
+{
+  "meta": {
+    "api_version": "3.0.21981",
+    "code": 403,
+    "error": {
+      "message": "The license to use the service has expired",
+      "type": "licenseExpired"
+    },
+    "issue_date": "20261209"
+  }
+}
+```
+
+Проверьте:
+
+* состояние подов и контейнера сервиса лицензий — они должны быть в статусах `Running` или `Ready`;
+* наличие сетевых политик, потенциально блокирующих подключение к подам сервиса лицензий;
+* дату завершения срока действия лицензии одним из способов: 
+  * посмотрите её в [Менеджере Платформы](/on-premise-api-platform/platform-manager#viewing-licenses) на вкладке **Лицензии**;
+  * выполните запрос к endpoint-y `/status` сервиса лицензий — порядок проверки см. в разделе [Проверка статуса лицензии](/on-premise-api-platform/installation#check-license-status).
+
+Подробнее о поведении сервисов и действиях при истечении лицензии см. в разделе [Истечение лицензии](/on-premise-api-platform/license-expiration).
